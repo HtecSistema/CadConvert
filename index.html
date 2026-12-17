@@ -23,7 +23,7 @@ if(!location.search.includes('v=')){
 </script>
 </head>
 <body>
-<div class="wrap">
+<div class="wrap" style="padding-bottom:90px">
 <div id="avisoOffline" style="display:none;background:#FEF3C7;border:2px solid #F59E0B;color:#92400E;padding:12px 14px;border-radius:14px;margin-bottom:12px;font-weight:700;font-size:13px;text-align:center">
   📶 Sem internet - <span id="qtdPendente">0</span> cadastro(s) salvo(s) no celular. <button type="button" onclick="sincronizarPendentes()" style="background:#0F766E;color:#fff;border:none;padding:8px 14px;border-radius:10px;font-weight:800;margin-left:6px;cursor:pointer">🔄 SINCRONIZAR AGORA</button>
 </div>
@@ -36,15 +36,9 @@ if(!location.search.includes('v=')){
     <div id="pct">0% preenchido</div>
   </div>
 
-<div style="display:flex;gap:10px;margin-top:14px;margin-bottom:12px">
-  <button type="button" class="btn-limpar" style="flex:1">🧹 LIMPAR</button>
-  <button type="submit" form="form" class="btn" style="margin-top:0;flex:1">✅ SALVAR</button>
-</div>
-
   <div class="abas">
     <button type="button" class="aba-btn ativo" id="btnAba1" onclick="trocarAba(1)">👤 1 - Você</button>
     <button type="button" class="aba-btn" id="btnAba2" onclick="trocarAba(2)">🏠 2 - Onde mora</button>
-    <button type="button" class="aba-btn" id="btnAba3" onclick="trocarAba(3)">🔍 3 - Pesquisa</button>
   </div>
 
   <form id="form" onsubmit="enviar(event)">
@@ -55,10 +49,18 @@ if(!location.search.includes('v=')){
     </div>
     <div class="card step ativo" id="step1">
       <div class="badge">👤 DADOS PESSOAIS</div>
-      <h2>Quem é você?</h2>
-      <p class="sub">Vamos te conhecer melhor para te acompanhar com amor.</p>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        <div>
+          <h2 style="margin:0">Quem é você?</h2>
+          <p class="sub" style="margin:6px 0 0">Vamos te conhecer melhor para te acompanhar com amor.</p>
+        </div>
+        <label style="display:flex;align-items:center;gap:6px;background:#EFF6F4;border:2px solid #0F766E;padding:7px 10px;border-radius:999px;font-weight:800;font-size:12px;white-space:nowrap;cursor:pointer;flex-shrink:0">
+          <input type="checkbox" id="checkPesquisa" onchange="if(this.checked){document.querySelectorAll('.step').forEach(s=>s.classList.remove('ativo'));document.getElementById('step3').classList.add('ativo');document.querySelectorAll('.aba-btn').forEach(b=>b.classList.remove('ativo'))}else{document.getElementById('step3').classList.remove('ativo');document.getElementById('step1').classList.add('ativo');document.getElementById('btnAba1').classList.add('ativo')}" style="width:16px;height:16px;accent-color:#0F766E">
+          🔒 Pesquisa
+        </label>
+      </div>
 
-      <label>1 - Nome Completo <span>*</span></label>
+      <label style="margin-top:14px;display:block">1 - Nome Completo <span>*</span></label>
       <input id="nome" placeholder="Ex: MARIA SILVA ARRUDA" required oninput="this.value=this.value.toUpperCase()" style="text-transform:uppercase">
 
       <div class="grid2">
@@ -126,10 +128,12 @@ if(!location.search.includes('v=')){
     <div class="badge">💚 PRÓXIMO PASSO</div>
     <h2>Visita</h2>
     <p class="sub">Queremos cuidar de você nessa nova caminhada.</p>
-    <label>3 - Aceita Visita? <span>*</span></label>
-    <div class="opt">
-      <label><input type="radio" name="visita" value="SIM" required> ✅ Sim, pode me visitar!</label>
-      <label><input type="radio" name="visita" value="NÃO"> 🙏 Não, por enquanto não</label>
+
+
+<label>3 - Aceita Visita?</label>
+<div class="opt">
+  <label><input type="radio" name="visita" value="SIM"> ✅ Sim, pode me visitar!</label>
+          <label><input type="radio" name="visita" value="NÃO"> 🙏 Não, por enquanto não</label>
     </div>
     <label>Observações / Pedido de oração</label>
     <textarea id="obs" placeholder="Conte um pouco... Tem algum pedido de oração? Como conheceu a igreja?"></textarea>
@@ -170,13 +174,18 @@ if(!location.search.includes('v=')){
 
     <div class="nav-abas">
       <button type="button" class="btn-voltar" id="btnVoltar" onclick="trocarAba(1)" style="display:none">← Voltar</button>
-                <button type="button" class="btn-prox" id="btnProx" onclick="proximaAba()">Continuar →</button>
+      <button type="button" class="btn-prox" id="btnProx" onclick="if(document.getElementById('step2').classList.contains('ativo')){trocarAba(1)}else{proximaAba(); setTimeout(()=>document.getElementById('endereco').focus(),150)}">Continuar →</button>
     </div>
 
     <div id="ok" class="ok">🙏 Cadastro salvo com sucesso</div>
     <p style="text-align:center;font-size:11.5px;color:#8AA39D;margin-top:12px">Seus dados ficam só com a equipe de Evangelismo e Cultos. 💚</p>
-  </form>
+ </form>
+  <div class="barra-fixa">
+    <button type="button" class="btn-limpar" style="flex:1;margin:0">🧹 LIMPAR</button>
+    <button type="submit" form="form" class="btn" style="margin:0;flex:1">✅ SALVAR</button>
+  </div>
 </div>
+
 <script src="script.js?v=1"></script>
 </body>
 </html>

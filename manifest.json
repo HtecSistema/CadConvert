@@ -1,0 +1,16 @@
+{
+  "name": "Cadastro Novo Convertido - Evangelismo e Cultos",
+  "short_name": "Novo Convertido",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#E8F3F0",
+  "theme_color": "#0F766E",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

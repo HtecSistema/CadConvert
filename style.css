@@ -1,6 +1,6 @@
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Plus Jakarta Sans',sans-serif;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-body{background:#E8F3F0;min-height:100vh;min-height:100dvh;padding:14px 12px calc(28px + env(safe-area-inset-bottom));color:#1E2E2A}
+body{background:#E8F3F0;min-height:100vh;min-height:100dvh;padding:14px 12px calc(90px + env(safe-area-inset-bottom));color:#1E2E2A}
 .wrap{max-width:620px;width:100%;margin:0 auto}
 
 /* TOP - JÁ MENOR */
@@ -43,6 +43,10 @@ textarea{min-height:90px;resize:vertical}
 .btn-limpar{flex:1;border:2px solid #E2EDEA;background:#fff;color:#334155;padding:16px;border-radius:16px;font-size:16px;font-weight:800;cursor:pointer;min-height:54px}
 .btn-limpar:active{transform:scale(.98)}
 .ok{display:none;background:#ECFDF5;border:2px solid #6EE7B7;color:#065F46;padding:16px;border-radius:16px;text-align:center;margin-top:16px;font-weight:700;line-height:1.5;word-break:break-word}
+
+/* BARRA FIXA EMBAIXO - LIMPAR / SALVAR */
+.barra-fixa{position:sticky;bottom:10px;background:#E8F5F2;padding:10px;display:flex;gap:10px;z-index:999;box-shadow:0 -4px 20px rgba(0,0,0,0.12);border-radius:16px;margin-top:14px}
+.barra-fixa .btn,.barra-fixa .btn-limpar{margin:0 !important;position:static !important}
 
 /* ABAS / NAVEGACAO */
 .abas{display:flex;gap:8px;margin-top:14px;background:#fff;padding:8px;border-radius:16px;border:1px solid #E6F2EF}
@@ -87,7 +91,7 @@ textarea{min-height:90px;resize:vertical}
 
 /* CELULAR */
 @media(max-width:560px){
-  body{padding:10px 10px calc(24px + env(safe-area-inset-bottom))}
+  body{padding:10px 10px calc(90px + env(safe-area-inset-bottom))}
   .wrap{max-width:100%}
   .top{border-radius:20px}
   .card{padding:16px 14px;border-radius:18px}
@@ -95,7 +99,6 @@ textarea{min-height:90px;resize:vertical}
   .grid2 > div{width:100%}
   .grid3{grid-template-columns:1fr;gap:0}
   input,textarea,select{font-size:16px}
-  .btn{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:10}
 }
 @media(max-width:480px){.aba-btn{font-size:11px;padding:10px 4px}}
 @media(max-width:360px){

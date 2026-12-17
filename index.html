@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cadastro Novo Convertido - Evangelismo e Cultos</title>
+<link rel="icon" href="icone-512.png">
+<link rel="apple-touch-icon" href="icone-512.png">
+<meta property="og:title" content="💚 CADASTRO NOVO CONVERTIDO">
+<meta property="og:description" content="Que alegria ter você aqui! Preencha com carinho, leva menos de 2 minutos.">
+<meta property="og:image" content="https://htecsistema.github.io/convertidos/capa.png">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0F766E">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<script>
+if(!location.search.includes('v=')){
+  location.replace(location.pathname + '?v=1');
+}
+</script>
+</head>
+<body>
+<div class="wrap">
+<div id="avisoOffline" style="display:none;background:#FEF3C7;border:2px solid #F59E0B;color:#92400E;padding:12px 14px;border-radius:14px;margin-bottom:12px;font-weight:700;font-size:13px;text-align:center">
+  📶 Sem internet - <span id="qtdPendente">0</span> cadastro(s) salvo(s) no celular. <button type="button" onclick="sincronizarPendentes()" style="background:#0F766E;color:#fff;border:none;padding:8px 14px;border-radius:10px;font-weight:800;margin-left:6px;cursor:pointer">🔄 SINCRONIZAR AGORA</button>
+</div>
+
+  <div class="top">
+    <small>✦ EVANGELISMO E CULTOS</small>
+    <h1>Pre-Cadastro<br>Novo Convertido</h1>
+    <p>Que alegria ter você aqui! Preencha com carinho, leva menos de 2 minutos. 💚</p>
+    <div class="progress"><div id="bar"></div></div>
+    <div id="pct">0% preenchido</div>
+  </div>
+
+<div style="display:flex;gap:10px;margin-top:14px;margin-bottom:12px">
+  <button type="button" class="btn-limpar" style="flex:1">🧹 LIMPAR</button>
+  <button type="submit" form="form" class="btn" style="margin-top:0;flex:1">✅ SALVAR</button>
+</div>
+
+  <div class="abas">
+    <button type="button" class="aba-btn ativo" id="btnAba1" onclick="trocarAba(1)">👤 1 - Você</button>
+    <button type="button" class="aba-btn" id="btnAba2" onclick="trocarAba(2)">🏠 2 - Onde mora</button>
+    <button type="button" class="aba-btn" id="btnAba3" onclick="trocarAba(3)">🔍 3 - Pesquisa</button>
+  </div>
+
+  <form id="form" onsubmit="enviar(event)">
+    <div class="card">
+      <label>Quem está lançando? Telefone *</label>
+      <input id="quemLancou" placeholder="(91) 90000-0000" inputmode="tel" maxlength="15" oninput="maskZap(this)" required>
+      <div class="hint">Seu telefone, pra saber quem lançou esse cadastro.</div>
+    </div>
+    <div class="card step ativo" id="step1">
+      <div class="badge">👤 DADOS PESSOAIS</div>
+      <h2>Quem é você?</h2>
+      <p class="sub">Vamos te conhecer melhor para te acompanhar com amor.</p>
+
+      <label>1 - Nome Completo <span>*</span></label>
+      <input id="nome" placeholder="Ex: MARIA SILVA ARRUDA" required oninput="this.value=this.value.toUpperCase()" style="text-transform:uppercase">
+
+      <div class="grid2">
+        <div>
+<label>2 - WhatsApp (so digite numeros)</label>
+<input id="zap" placeholder="(91) 90000-0000" inputmode="tel" maxlength="15" oninput="maskZap(this)">
+          <div class="hint">Vamos te chamar por aqui, pode ficar tranquilo(a).</div>
+        </div>
+        <div>
+          <label>4 - Sexo <span>*</span></label>
+          <select id="sexo" required>
+            <option value="" selected disabled>Selecione...</option>
+            <option value="FEMININO">👩 Feminino</option>
+            <option value="MASCULINO">👨 Masculino</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label>5 - Faixa Etária <span>*</span></label>
+          <select id="idade" required>
+            <option value="" selected disabled>Selecione...</option>
+            <option value="Criança (0-11 anos)">🧒 Criança (0-11 anos)</option>
+            <option value="Adolescente (12-17 anos)">🧑‍🎓 Adolescente (12-17 anos)</option>
+            <option value="Jovem (18-29 anos)">✨ Jovem (18-29 anos)</option>
+            <option value="Adulto (30-59 anos)">👨‍👩‍👧 Adulto (30-59 anos)</option>
+            <option value="Terceira Idade (60+ anos)">👴 Terceira Idade (60+ anos)</option>
+          </select>
+        </div>
+        <div>
+          <label>6 - Situação Conjugal <span>*</span></label>
+          <select id="conjugal" required>
+            <option value="" selected disabled>Selecione...</option>
+            <option value="CASADO">💍 Casado(a)</option>
+            <option value="SOLTEIRO">💛 Solteiro(a)</option>
+            <option value="OUTROS">💬 Outros</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+<div class="card step" id="step2">
+  <div class="badge">🏠 ONDE VOCÊ MORA</div>
+  <h2>Localização</h2>
+  <p class="sub">Pra gente te visitar e te conectar com a célula mais perto.</p>
+
+  <label>7 - Endereço (nome da rua e numero)</label>
+  <input id="endereco" placeholder="Rua, número, ponto de referência">
+
+  <div class="grid2">
+    <div class="wrap-bairro">
+      <label>8 - Bairro</label>
+      <input id="bairro" placeholder="Digite o bairro..." autocomplete="off" oninput="this.value=this.value.toUpperCase(); filtrarBairro(this.value)" style="text-transform:uppercase">
+      <div id="sugestoesBairro"></div>
+    </div>
+
+    <div>
+      <label>9 - Complemento</label>
+      <input id="complemento" placeholder="Ex: Casa azul, fundos, apto 201">
+    </div>
+  </div>
+
+  <div style="margin-top:22px;border-top:1px solid #E6F2EF;padding-top:6px">
+    <div class="badge">💚 PRÓXIMO PASSO</div>
+    <h2>Visita</h2>
+    <p class="sub">Queremos cuidar de você nessa nova caminhada.</p>
+    <label>3 - Aceita Visita? <span>*</span></label>
+    <div class="opt">
+      <label><input type="radio" name="visita" value="SIM" required> ✅ Sim, pode me visitar!</label>
+      <label><input type="radio" name="visita" value="NÃO"> 🙏 Não, por enquanto não</label>
+    </div>
+    <label>Observações / Pedido de oração</label>
+    <textarea id="obs" placeholder="Conte um pouco... Tem algum pedido de oração? Como conheceu a igreja?"></textarea>
+  </div>
+</div>
+
+<div class="card step" id="step3">
+  <div class="badge">🔍 PESQUISA</div>
+  <h2>Quem já se cadastrou?</h2>
+  <p class="sub">Pesquisa por nome, bairro, zap ou visita. A tabela atualiza na hora.</p>
+
+  <div class="pesquisa-wrap">
+    <span>🔍</span>
+    <input id="pesquisaConvertido" placeholder="Pesquisar... nome, bairro, zap, visita..." oninput="filtrarTabela(this.value)">
+    <button type="button" class="btn-atualizar" onclick="carregarPesquisa()">↻ Atualizar</button>
+  </div>
+  <div id="totalPesquisa" class="total-pesquisa">Carregando...</div>
+
+  <div class="tabela-scroll">
+    <table class="listview">
+      <thead><tr>
+        <th class="fix-esq">NOME</th>
+        <th>ZAP</th>
+        <th>SEXO</th>
+        <th>FAIXA</th>
+        <th>CONJUGAL</th>
+        <th>BAIRRO</th>
+        <th>ENDEREÇO</th>
+        <th class="fix-dir">VISITA</th>
+      </tr></thead>
+      <tbody id="tabelaPesquisa">
+        <tr><td colspan="8" style="text-align:center;padding:20px">Carregando...</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">👈 Arrasta a tabela pro lado pra ver todas as colunas. Nome trava na esquerda, Visita trava na direita.</p>
+</div>
+
+    <div class="nav-abas">
+      <button type="button" class="btn-voltar" id="btnVoltar" onclick="trocarAba(1)" style="display:none">← Voltar</button>
+                <button type="button" class="btn-prox" id="btnProx" onclick="proximaAba()">Continuar →</button>
+    </div>
+
+    <div id="ok" class="ok">🙏 Cadastro salvo com sucesso</div>
+    <p style="text-align:center;font-size:11.5px;color:#8AA39D;margin-top:12px">Seus dados ficam só com a equipe de Evangelismo e Cultos. 💚</p>
+  </form>
+</div>
+<script src="script.js?v=1"></script>
+</body>
+</html>

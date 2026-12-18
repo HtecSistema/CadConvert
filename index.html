@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="style.css">
 <script>
 if(!location.search.includes('v=')){
-  location.replace(location.pathname + '?v=7');
+  location.replace(location.pathname + '?v=6');
 }
 </script>
 </head>
@@ -46,7 +46,7 @@ if(!location.search.includes('v=')){
 
 <div class="card">
   <div style="display:flex;gap:12px">
-    <div style="flex:1;min-width:0">
+        <div style="flex:1;min-width:0">
       <label style="margin-top:0">Quem está lançando? *</label>
       <input id="usuario" placeholder="Digite aqui seu nome" required>
     </div>
@@ -57,13 +57,18 @@ if(!location.search.includes('v=')){
   </div>
   <div class="hint">Seu telefone, pra saber quem lançou esse cadastro.</div>
 </div>
+
     <div class="card step ativo" id="step1">
       <div class="badge">👤 DADOS PESSOAIS</div>
       <div>
         <div>
+
+        </div>
       </div>
+
       <label style="margin-top:14px;display:block">1 - Nome Completo <span>*</span></label>
       <input id="nome" placeholder="Ex: MARIA SILVA ARRUDA" required oninput="this.value=this.value.toUpperCase()" style="text-transform:uppercase">
+
       <div class="grid2">
         <div>
 <label>2 - WhatsApp (so digite numeros)</label>
@@ -187,7 +192,7 @@ if(!location.search.includes('v=')){
   </div>
 </div>
 
-<script src="script.js?v=7"></script>
+<script src="script.js?v=6"></script>
 
 <div id="popupMsg" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:20px" onclick="document.getElementById('popupMsg').style.display='none'">
   <div style="background:#fff;border-radius:12px;padding:24px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.30)" onclick="event.stopPropagation()">

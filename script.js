@@ -2,6 +2,7 @@ const URL = 'https://script.google.com/macros/s/AKfycbxLZb5umm6UaizCRuGgK6nvzu1e
 const ZAP_EQUIPE = "5591999999999";
 const CHAVE_PENDENTES = 'convertidos_pendentes';
 const CHAVE_QUEM = 'quem_lancou_salvo';
+const CHAVE_USUARIO = 'usuario_salvo';
 let zapOriginal = "";
 
 function getPendentes(){ try{ return JSON.parse(localStorage.getItem(CHAVE_PENDENTES)||'[]'); }catch(e){ return []; } }
@@ -50,13 +51,54 @@ async function enviarParaPlanilha(dados){
   return d;
 }
 
+function mostrarPopup(msg){
+  let p = document.getElementById('popupMsg');
+  let t = document.getElementById('popupTexto');
+  if(!p || !t) return;
+  t.innerText = msg;
+  p.style.display = 'flex';
+}
+
 async function enviar(e){
   e.preventDefault();
   let btn = document.querySelector('.btn');
-  btn.innerText = '⏳ SALVANDO...'; btn.disabled = true;
 
+  // VALIDAÇÃO DO SISTEMA - AVISA E VAI PRA ABA DO CAMPO
+  let camposObrigatorios = [
+    {id:'usuario', aba:1, msg:'Por gentileza, preencha o campo Quem está lançando'},
+    {id:'quemLancou', aba:1, msg:'Por gentileza, preencha o campo Contato'},
+    {id:'nome', aba:1, msg:'Por gentileza, preencha o campo Nome Completo'},
+    {id:'sexo', aba:1, msg:'Por gentileza, preencha o campo Sexo'},
+    {id:'idade', aba:1, msg:'Por gentileza, preencha o campo Faixa Etária'},
+    {id:'conjugal', aba:1, msg:'Por gentileza, preencha o campo Situação Conjugal'},
+    {id:'endereco', aba:2, msg:'Por gentileza, preencha o campo Endereço'},
+    {id:'bairro', aba:2, msg:'Por gentileza, preencha o campo Bairro'},
+  ];
+  for(let c of camposObrigatorios){
+    let el = document.getElementById(c.id);
+    if(el && !el.value.trim()){
+      mostrarPopup('⚠️ Ainda há campo pra preencher.\n' + c.msg);
+      trocarAba(c.aba);
+      setTimeout(()=>{ el.focus(); }, 200);
+      return;
+    }
+  }
+  if(!document.querySelector('input[name="visita"]:checked')){
+    mostrarPopup('Ainda há campo pra preencher.\nPor gentileza, preencha o campo Aceita Visita');
+    trocarAba(3);
+    return;
+  }
+  let elObs = document.getElementById('obs');
+  if(elObs && !elObs.value.trim()){
+    mostrarPopup('Ainda há campo pra preencher.\nPor gentileza, preencha o campo Observações / Pedido de oração');
+    trocarAba(3);
+    setTimeout(()=>{ elObs.focus(); }, 200);
+    return;
+  }
+  btn.innerText = '⏳ SALVANDO...'; btn.disabled = true;
   let dados = {
     zapOriginal: zapOriginal,
+    usuario: document.getElementById('usuario') ? document.getElementById('usuario').value.trim() : "",
     quemLancou: document.getElementById('quemLancou') ? document.getElementById('quemLancou').value.trim() : "",
     nome: document.getElementById('nome').value.trim(),
     zap: document.getElementById('zap').value.trim(),
@@ -81,13 +123,16 @@ async function enviar(e){
     document.getElementById('ok').innerHTML = '📶 Sem internet! Salvo no celular.<br>Quando voltar a internet, clica em SINCRONIZAR AGORA. 🙏';
     document.getElementById('ok').style.display='block';
     document.getElementById('ok').scrollIntoView({behavior:'smooth'});
+    setTimeout(()=>{ document.getElementById('ok').style.display='none'; }, 2000);
+    let usuarioSalvo = document.getElementById('usuario') ? document.getElementById('usuario').value : "";
     let quemSalvo = document.getElementById('quemLancou') ? document.getElementById('quemLancou').value : "";
     document.getElementById('form').reset();
+    if(document.getElementById('usuario')) document.getElementById('usuario').value = usuarioSalvo;
     if(document.getElementById('quemLancou')) document.getElementById('quemLancou').value = quemSalvo;
     zapOriginal = "";
     trocarAba(1);
     setTimeout(()=>{ document.getElementById('nome').focus(); }, 200);
-    btn.innerText = '✅ FINALIZAR CADASTRO'; btn.disabled = false;
+    btn.innerText = '✅ SALVAR'; btn.disabled = false;
     atualizar();
     return;
   }
@@ -95,13 +140,16 @@ async function enviar(e){
   document.getElementById('ok').innerHTML = 'Cadastro salvo com sucesso';
   document.getElementById('ok').style.display='block';
   document.getElementById('ok').scrollIntoView({behavior:'smooth'});
+  setTimeout(()=>{ document.getElementById('ok').style.display='none'; }, 2000);
+  let usuarioSalvo2 = document.getElementById('usuario') ? document.getElementById('usuario').value : "";
   let quemSalvo2 = document.getElementById('quemLancou') ? document.getElementById('quemLancou').value : "";
   document.getElementById('form').reset();
+  if(document.getElementById('usuario')) document.getElementById('usuario').value = usuarioSalvo2;
   if(document.getElementById('quemLancou')) document.getElementById('quemLancou').value = quemSalvo2;
   zapOriginal = "";
   trocarAba(1);
   setTimeout(()=>{ document.getElementById('nome').focus(); }, 200);
-  btn.innerText = '✅ FINALIZAR CADASTRO'; btn.disabled = false;
+  btn.innerText = '✅ SALVAR'; btn.disabled = false;
   atualizar();
 }
 
@@ -121,6 +169,7 @@ async function sincronizarPendentes(){
     document.getElementById('ok').innerHTML = 'Cadastro salvo com sucesso';
     document.getElementById('ok').style.display='block';
     document.getElementById('ok').scrollIntoView({behavior:'smooth'});
+    setTimeout(()=>{ document.getElementById('ok').style.display='none'; }, 2000);
     carregarPesquisa();
   } else {
     alert("⚠️ Ainda ficaram " + restantes.length + " pendentes. Tenta de novo com internet.");
@@ -128,7 +177,15 @@ async function sincronizarPendentes(){
   if(btn) btn.innerText = '🔄 SINCRONIZAR AGORA';
 }
 
-// QUEM LANÇOU - NÃO APAGA QUANDO SALVAR
+// USUARIO + QUEM LANÇOU - NÃO APAGA QUANDO SALVAR / LIMPAR, JÁ VEM PREENCHIDO
+let campoUsuario = document.getElementById('usuario');
+if(campoUsuario){
+  let salvoU = localStorage.getItem(CHAVE_USUARIO);
+  if(salvoU) campoUsuario.value = salvoU;
+  campoUsuario.addEventListener('input', ()=>{
+    localStorage.setItem(CHAVE_USUARIO, campoUsuario.value);
+  });
+}
 let campoQuem = document.getElementById('quemLancou');
 if(campoQuem){
   let salvo = localStorage.getItem(CHAVE_QUEM);
@@ -148,7 +205,7 @@ window.addEventListener('online', ()=>{
 let abaAtual = 1;
 function trocarAba(n){
   abaAtual = n;
-  [1,2,3].forEach(i=>{
+  [1,2,3,4].forEach(i=>{
     let s = document.getElementById('step'+i);
     let b = document.getElementById('btnAba'+i);
     if(s) s.classList.toggle('ativo', i===n);
@@ -159,10 +216,10 @@ function trocarAba(n){
   let btnP = document.getElementById('btnProx');
   if(btnP){ btnP.style.display = n===3 ? 'none' : 'block'; btnP.innerText = 'Continuar →'; }
   window.scrollTo({top:0, behavior:'smooth'});
-  if(n===3 && !dadosPesquisa.length) carregarPesquisa();
+  if(n===4 && !dadosPesquisa.length) carregarPesquisa();
 }
 function proximaAba(){
-  if(abaAtual < 3) trocarAba(abaAtual+1);
+  if(abaAtual < 4) trocarAba(abaAtual+1);
 }
 
 let dadosPesquisa = [];
@@ -240,10 +297,50 @@ document.addEventListener('click', e=>{
   }
 });
 
+// MENSAGEM DO SISTEMA - POR CAMPO
+const mensagensCampos = {
+  usuario: "Por gentileza, preencha o campo Quem está lançando",
+  quemLancou: "Por gentileza, preencha o campo Contato",
+  nome: "Por gentileza, preencha o campo Nome Completo",
+  sexo: "Por gentileza, preencha o campo Sexo",
+  idade: "Por gentileza, preencha o campo Faixa Etária",
+  conjugal: "Por gentileza, preencha o campo Situação Conjugal",
+  endereco: "Por gentileza, preencha o campo Endereço",
+  bairro: "Por gentileza, preencha o campo Bairro",
+  obs: "Por gentileza, preencha o campo Observações / Pedido de oração"
+};
+Object.keys(mensagensCampos).forEach(id=>{
+  let el = document.getElementById(id);
+  if(!el) return;
+  el.addEventListener('invalid', ()=>{
+    el.setCustomValidity(mensagensCampos[id]);
+  });
+  el.addEventListener('input', ()=>{
+    el.setCustomValidity('');
+  });
+  el.addEventListener('change', ()=>{
+    el.setCustomValidity('');
+  });
+});
+// ACEITA VISITA
+let radioVisita = document.querySelector('input[name="visita"][value="SIM"]');
+if(radioVisita){
+  radioVisita.addEventListener('invalid', ()=>{
+    radioVisita.setCustomValidity('Por gentileza, preencha o campo Aceita Visita');
+  });
+  document.querySelectorAll('input[name="visita"]').forEach(r=>{
+    r.addEventListener('change', ()=>{
+      radioVisita.setCustomValidity('');
+    });
+  });
+}
+
 function limparFormulario(){
   zapOriginal = "";
+  let usuarioSalvo3 = document.getElementById('usuario') ? document.getElementById('usuario').value : "";
   let quemSalvo3 = document.getElementById('quemLancou') ? document.getElementById('quemLancou').value : "";
   document.getElementById('form').reset();
+  if(document.getElementById('usuario')) document.getElementById('usuario').value = usuarioSalvo3;
   if(document.getElementById('quemLancou')) document.getElementById('quemLancou').value = quemSalvo3;
   document.getElementById('ok').style.display='none';
   let box = document.getElementById('sugestoesBairro');

@@ -1,5 +1,3 @@
-/* veja aqui e nao mexe em nada mais e nao faça nada por conta propria */
-
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Plus Jakarta Sans',sans-serif;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
 body{background:#EEF2FF;min-height:100vh;min-height:100dvh;padding:14px 12px calc(90px + env(safe-area-inset-bottom));color:#1E2E2A}
@@ -23,7 +21,7 @@ h2{font-size:14px;margin-bottom:4px}
 label{font-size:13px;font-weight:700;display:block;margin:14px 0 7px}
 label span{color:#DC2626}
 input,textarea,select{width:100%;max-width:100%;padding:9px 12px;border:2px solid #E2EDEA;border-radius:12px;font-size:14px;outline:none;background:#F8FCFB;transition:.2s;appearance:none;-webkit-appearance:none}
-select{background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230F766E' stroke-width='3'><path d='M6 9l6 6 6-6'/></svg>");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
+select{background-image:url("data:image/svg+xml;utf8,[STRIPPED]");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
 input:focus,textarea:focus,select:focus{border-color:#14B8A6;background:#fff;box-shadow:0 0 0 4px #CCFBF1}
 textarea{min-height:90px;resize:vertical}
 .hint{font-size:11.5px;color:#8AA39D;margin-top:6px;line-height:1.4}
@@ -51,12 +49,12 @@ textarea{min-height:90px;resize:vertical}
 .barra-fixa{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;gap:10px}
 .barra-fixa .btn,.barra-fixa .btn-limpar{flex:1 !important;width:auto !important;min-width:0 !important;margin:0 !important;position:static !important}
 
-/* ABAS / NAVEGACAO */
-.abas{display:flex;gap:8px;margin-top:14px;background:#fff;padding:8px;border-radius:16px;border:1px solid #E6F2EF}
-.aba-btn{flex:1;border:none;background:#F1F5F9;color:#64748B;padding:11px 6px;border-radius:12px;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap}
+/* ABAS / NAVEGACAO - 4 ABAS */
+.abas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:14px;background:#fff;padding:8px;border-radius:16px;border:1px solid #E6F2EF}
+.aba-btn{flex:1;border:none;background:#F1F5F9;color:#64748B;padding:11px 2px;border-radius:12px;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .aba-btn.ativo{background:#0F766E;color:#fff;box-shadow:0 6px 14px rgba(15,118,110,.25)}
-.step{display:none}
-.step.ativo{display:block}
+.step{display:none !important}
+.step.ativo{display:block !important}
 .nav-abas{display:flex !important;gap:10px !important;margin-top:16px}
 .nav-abas button{flex:1 !important;width:50% !important}
 .btn-voltar,.btn-prox{flex:1 !important;background:#F1F5F9 !important;color:#334155 !important;border:1px solid #E2E8F0 !important;box-shadow:none !important;padding:15px !important;border-radius:16px !important;font-weight:800 !important;cursor:pointer}
@@ -111,7 +109,7 @@ textarea{min-height:90px;resize:vertical}
   .grid3{grid-template-columns:1fr;gap:0}
   input,textarea,select{font-size:16px}
 }
-@media(max-width:480px){.aba-btn{font-size:11px;padding:10px 4px}}
+@media(max-width:480px){.aba-btn{font-size:10px;padding:10px 2px}}
 @media(max-width:360px){
   .top h1{font-size:22px}
   .card{padding:14px 12px}

@@ -36,8 +36,8 @@ if(!location.search.includes('v=')){
   </div>
 
   <div class="abas">
-    <button type="button" class="aba-btn ativo" id="btnAba1" onclick="trocarAba(1)">👤 1 - Dados Pessoais</button>
-    <button type="button" class="aba-btn" id="btnAba2" onclick="trocarAba(2)">🏠 2 - Endereço</button>
+<button type="button" class="aba-btn ativo" id="btnAba1" onclick="trocarAba(1); setTimeout(()=>document.getElementById('nome').focus(),150)">👤 1 - Dados Pessoais</button>
+<button type="button" class="aba-btn" id="btnAba2" onclick="trocarAba(2); setTimeout(()=>document.getElementById('endereco').focus(),150)">🏠 2 - Endereço</button>
   </div>
 
   <form id="form" onsubmit="enviar(event)">

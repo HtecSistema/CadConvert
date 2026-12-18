@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="style.css">
 <script>
 if(!location.search.includes('v=')){
-  location.replace(location.pathname + '?v=6');
+  location.replace(location.pathname + '?v=7');
 }
 </script>
 </head>
@@ -112,7 +112,6 @@ if(!location.search.includes('v=')){
 <div class="card step" id="step2">
   <div class="badge">🏠 ONDE VOCÊ MORA</div>
   <h2>Localização</h2>
-  <p class="sub">Pra gente te visitar e te conectar com a célula mais perto.</p>
 
 <label>7 - Endereço (nome da rua e numero) <span>*</span></label>
 <input id="endereco" placeholder="Rua, número..." required>
@@ -134,7 +133,6 @@ if(!location.search.includes('v=')){
 <div class="card step" id="step3">
   <div class="badge">💚 PRÓXIMO PASSO</div>
   <h2>Visita</h2>
-  <p class="sub">Queremos cuidar de você nessa nova caminhada.</p>
 
 <label>3 - Aceita Visita? <span>*</span></label>
 <div class="opt">
@@ -192,7 +190,7 @@ if(!location.search.includes('v=')){
   </div>
 </div>
 
-<script src="script.js?v=6"></script>
+<script src="script.js?v=7"></script>
 
 <div id="popupMsg" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:20px" onclick="document.getElementById('popupMsg').style.display='none'">
   <div style="background:#fff;border-radius:12px;padding:24px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.30)" onclick="event.stopPropagation()">

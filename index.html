@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="style.css">
 <script>
 if(!location.search.includes('v=')){
-  location.replace(location.pathname + '?v=4');
+  location.replace(location.pathname + '?v=5');
 }
 </script>
 </head>
@@ -30,35 +30,37 @@ if(!location.search.includes('v=')){
 </div>
 
   <div class="top">
-    <small>✦ EVANGELISMO E CULTOS</small>
-    <h1>Pre-Cadastro<br>Novo Convertido</h1>
-    <p>Que alegria ter você aqui! Preencha com carinho, leva menos de 2 minutos. 💚</p>
+    <h1>Pre-Cadastro Novo Convertido</h1>
     <div class="progress"><div id="bar"></div></div>
     <div id="pct">0% preenchido</div>
   </div>
 
   <div class="abas">
-    <button type="button" class="aba-btn ativo" id="btnAba1" onclick="trocarAba(1)">👤 1 - Você</button>
-    <button type="button" class="aba-btn" id="btnAba2" onclick="trocarAba(2)">🏠 2 - Onde mora</button>
+    <button type="button" class="aba-btn ativo" id="btnAba1" onclick="trocarAba(1)">👤 1 - Dados Pessoais</button>
+    <button type="button" class="aba-btn" id="btnAba2" onclick="trocarAba(2)">🏠 2 - Endereço</button>
   </div>
 
   <form id="form" onsubmit="enviar(event)">
     <div class="card">
-      <label>Quem está lançando? Telefone *</label>
-      <input id="quemLancou" placeholder="(91) 90000-0000" inputmode="tel" maxlength="15" oninput="maskZap(this)" required>
-      <div class="hint">Seu telefone, pra saber quem lançou esse cadastro.</div>
+     <div style="display:flex;gap:12px;align-items:flex-start">
+        <div style="flex:1">
+          <label style="margin-top:0">Quem está lançando? Telefone *</label>
+          <input id="quemLancou" placeholder="(91) 90000-0000" inputmode="tel" maxlength="15" oninput="maskZap(this)" required>
+          <div class="hint">Seu telefone, pra saber quem lançou esse cadastro.</div>
+        </div>
+        <label class="check-quadrado" style="margin:28px 0 0;flex:none;white-space:nowrap">
+          <input type="checkbox" id="checkPesquisa" onchange="if(this.checked){document.querySelectorAll('.step').forEach(s=>s.classList.remove('ativo'));document.getElementById('step3').classList.add('ativo');document.querySelectorAll('.aba-btn').forEach(b=>b.classList.remove('ativo'))}else{document.getElementById('step3').classList.remove('ativo');document.getElementById('step1').classList.add('ativo');document.getElementById('btnAba1').classList.add('ativo')}">
+          <span></span> 🔒 Pesquisar Dados
+        </label>
+      </div>
     </div>
     <div class="card step ativo" id="step1">
       <div class="badge">👤 DADOS PESSOAIS</div>
-      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+      <div>
         <div>
           <h2 style="margin:0">Quem é você?</h2>
           <p class="sub" style="margin:6px 0 0">Vamos te conhecer melhor para te acompanhar com amor.</p>
         </div>
-        <label style="display:flex;align-items:center;gap:6px;background:#EFF6F4;border:2px solid #0F766E;padding:7px 10px;border-radius:999px;font-weight:800;font-size:12px;white-space:nowrap;cursor:pointer;flex-shrink:0">
-          <input type="checkbox" id="checkPesquisa" onchange="if(this.checked){document.querySelectorAll('.step').forEach(s=>s.classList.remove('ativo'));document.getElementById('step3').classList.add('ativo');document.querySelectorAll('.aba-btn').forEach(b=>b.classList.remove('ativo'))}else{document.getElementById('step3').classList.remove('ativo');document.getElementById('step1').classList.add('ativo');document.getElementById('btnAba1').classList.add('ativo')}" style="width:16px;height:16px;accent-color:#0F766E">
-          🔒 Pesquisa
-        </label>
       </div>
 
       <label style="margin-top:14px;display:block">1 - Nome Completo <span>*</span></label>
@@ -130,7 +132,6 @@ if(!location.search.includes('v=')){
     <h2>Visita</h2>
     <p class="sub">Queremos cuidar de você nessa nova caminhada.</p>
 
-
 <label>3 - Aceita Visita?</label>
 <div class="opt">
   <label><input type="radio" name="visita" value="SIM"> ✅ Sim, pode me visitar!</label>
@@ -146,9 +147,11 @@ if(!location.search.includes('v=')){
   <h2>Quem já se cadastrou?</h2>
   <p class="sub">Pesquisa por nome, bairro, zap ou visita. A tabela atualiza na hora.</p>
 
-  <div class="pesquisa-wrap">
-    <span>🔍</span>
-    <input id="pesquisaConvertido" placeholder="Pesquisar... nome, bairro, zap, visita..." oninput="filtrarTabela(this.value)">
+  <div class="pesquisa-linha">
+    <div class="pesquisa-wrap">
+      <span>🔍</span>
+      <input id="pesquisaConvertido" placeholder="Pesquisar... nome, bairro, zap, visita..." oninput="filtrarTabela(this.value)">
+    </div>
     <button type="button" class="btn-atualizar" onclick="carregarPesquisa()">↻ Atualizar</button>
   </div>
   <div id="totalPesquisa" class="total-pesquisa">Carregando...</div>
@@ -175,22 +178,22 @@ if(!location.search.includes('v=')){
 
     <div class="nav-abas">
       <button type="button" class="btn-voltar" id="btnVoltar" onclick="trocarAba(1)" style="display:none">← Voltar</button>
-      <button type="button" class="btn-prox" id="btnProx" onclick="if(document.getElementById('step2').classList.contains('ativo')){trocarAba(1)}else{proximaAba(); setTimeout(()=>document.getElementById('endereco').focus(),150)}">Continuar →</button>
+      <button type="button" class="btn-prox" id="btnProx" onclick="if(document.getElementById('step3').classList.contains('ativo')||document.getElementById('step2').classList.contains('ativo')){document.getElementById('checkPesquisa').checked=false; trocarAba(1); setTimeout(()=>document.getElementById('nome').focus(),150)}else{proximaAba(); setTimeout(()=>document.getElementById('endereco').focus(),150)}">Continuar →</button>
     </div>
 
     <div id="ok" class="ok">🙏 Cadastro salvo com sucesso</div>
-    <p style="text-align:center;font-size:11.5px;color:#8AA39D;margin-top:12px">Seus dados ficam só com a equipe de Evangelismo e Cultos. 💚</p>
+    <p style="text-align:center;font-size:11.5px;color:#8AA39D;margin-top:12px">Dados salvos na base de Evangelismo. Procure o Administrador 💚</p>
   
 
 </form>
 
   <div class="barra-fixa">
-    <button type="button" class="btn-limpar" style="flex:1;margin:0">🧹 LIMPAR</button>
-    <button type="submit" form="form" class="btn" style="margin:0;flex:1">✅ SALVAR</button>
+        <button type="submit" form="form" class="btn" style="margin:0;flex:1">✅ SALVAR</button>
+        <button type="button" class="btn-limpar" style="flex:1;margin:0" onclick="var q=document.getElementById('quemLancou').value; document.getElementById('form').reset(); document.getElementById('quemLancou').value=q; trocarAba(1); window.scrollTo(0,0); setTimeout(()=>document.getElementById('nome').focus(),150)">🧹 LIMPAR</button>
   </div>
 </div>
 
-<script src="script.js?v=4"></script>
+<script src="script.js?v=5"></script>
 
 </body>
 </html>

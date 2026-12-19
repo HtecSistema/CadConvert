@@ -128,3 +128,75 @@ textarea{min-height:90px;resize:vertical}
   font-size: 12px !important;
   min-height: 42px !important;
 }
+
+/* TABELA LISTVIEW EXCEL - LINHA FINA */
+.tabela-scroll{overflow:auto;max-height:60vh;border:1px solid #B7C9C4;border-radius:8px}
+.listview{width:100%;border-collapse:collapse;min-width:900px;font-size:12px;font-family:Calibri,Arial,sans-serif}
+.listview th{background:#0F766E;color:#fff;padding:5px 6px;text-align:left;font-size:11px;border:1px solid #0B5E57;white-space:nowrap;position:sticky;top:0;z-index:5;height:26px}
+.listview td{padding:3px 6px;border:1px solid #D9E2E0;white-space:nowrap;vertical-align:middle;height:24px;line-height:1.2}
+.listview tbody tr:nth-child(even){background:#F2F7F6}
+.listview tbody tr:hover{background:#FFF8D6}
+.listview tbody tr.marcado{background:#DBEAFE !important}
+.col-check{width:32px;text-align:center}
+.col-num{width:38px;text-align:center}
+.col-zap{min-width:155px;width:155px}
+.listview td.col-zap{font-weight:700;letter-spacing:.2px}
+.listview input[type="checkbox"]{width:16px;height:16px;accent-color:#0F766E;cursor:pointer;margin:0;vertical-align:middle}
+.listview .fix-esq{position:sticky;left:70px;z-index:3;background:#0F766E;min-width:220px}
+.listview tbody .fix-esq{background:#fff;font-weight:700}
+.listview tbody tr:nth-child(even) .fix-esq{background:#F2F7F6}
+.listview tbody tr.marcado .fix-esq{background:#DBEAFE}
+.listview .fix-dir{position:sticky;right:0;z-index:3;background:#0F766E;text-align:center;width:72px}
+.listview tbody .fix-dir{background:#fff;text-align:center}
+.listview tbody tr:nth-child(even) .fix-dir{background:#F2F7F6}
+.pill-visita{display:inline-block;padding:1px 7px;border-radius:99px;font-size:10px;font-weight:800;line-height:18px}
+
+/* QUADRADINHO - CHECKBOX BONITO */
+.listview input[type="checkbox"],
+#chkTodos,
+.chk-item{
+  appearance:none !important;
+  -webkit-appearance:none !important;
+  width:22px !important;
+  height:22px !important;
+  min-width:22px;
+  border:2.5px solid #0F766E !important;
+  border-radius:7px !important;
+  background:#fff !important;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  vertical-align:middle;
+  margin:0;
+  padding:0 !important;
+  position:relative;
+  transition:.15s;
+}
+.listview input[type="checkbox"]:checked,
+#chkTodos:checked,
+.chk-item:checked{
+  background:#0F766E !important;
+  border-color:#0F766E !important;
+  box-shadow:0 0 0 3px #CCFBF1;
+}
+.listview input[type="checkbox"]:checked:after,
+#chkTodos:checked:after,
+.chk-item:checked:after{
+  content:"✓";
+  color:#fff;
+  font-size:15px;
+  font-weight:900;
+  line-height:1;
+}
+/* no cabeçalho verde, quadradinho branco */
+.listview th input[type="checkbox"]{
+  border-color:#fff !important;
+  background:transparent !important;
+}
+.listview th input[type="checkbox"]:checked{
+  background:#fff !important;
+}
+.listview th input[type="checkbox"]:checked:after{
+  color:#0F766E;
+}

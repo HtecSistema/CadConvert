@@ -55,7 +55,7 @@ function mostrarPopup(msg){
   let p = document.getElementById('popupMsg');
   let t = document.getElementById('popupTexto');
   if(!p || !t) return;
-  t.innerText = msg;
+    t.innerHTML = msg;
   p.style.display = 'flex';
 }
 
@@ -234,19 +234,21 @@ async function carregarPesquisa(){
     document.getElementById('tabelaPesquisa').innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px">⚠️ Não carregou. Confere a URL e clica em Atualizar.</td></tr>';
   }
 }
+
 function desenharTabela(lista){
   document.getElementById('totalPesquisa').innerText = `✅ ${lista.length} cadastro(s) encontrado(s)`;
   if(!lista.length){
-    document.getElementById('tabelaPesquisa').innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px">Nenhum cadastro encontrado.</td></tr>';
+    document.getElementById('tabelaPesquisa').innerHTML = '<tr><td colspan="10" style="text-align:center;padding:20px">Nenhum cadastro encontrado.</td></tr>';
     return;
   }
-    document.getElementById('tabelaPesquisa').innerHTML = lista.map(c=>{
-    let inicial = (c.nome||'?').trim().charAt(0).toUpperCase();
+  document.getElementById('tabelaPesquisa').innerHTML = lista.map((c,i)=>{
     let visita = String(c.visita||'').toUpperCase();
     let pill = visita.includes('SIM') ? '<span class="pill-visita pill-sim">✅ SIM</span>' : '<span class="pill-visita pill-nao">🙏 NÃO</span>';
-        return `<tr onclick="editarConvertido('${c.zap}')" style="cursor:pointer">
-      <td class="fix-esq"><div class="nome-cell"><span class="avatar">${inicial}</span>${c.nome||''}<br><small style="color:#8AA39D">${c.data||''}</small></div></td>
-      <td>📲 ${c.zap||''}</td>
+    return `<tr>
+      <td class="col-check"><input type="checkbox" class="chk-item" value="${c.id||''}" onclick="event.stopPropagation();this.closest('tr').classList.toggle('marcado',this.checked)"></td>
+      <td class="col-num">${i+1}</td>
+      <td class="fix-esq" onclick="editarConvertido('${c.zap}')" style="cursor:pointer">${c.nome||''}</td>
+      <td class="col-zap">📲 ${c.zap||''}</td>
       <td>${c.sexo||''}</td>
       <td>${c.idade||''}</td>
       <td>${c.conjugal||''}</td>
@@ -256,7 +258,26 @@ function desenharTabela(lista){
     </tr>`;
   }).join('');
 }
-function filtrarTabela(texto){
+
+function marcarTodos(chk){
+  document.querySelectorAll('.chk-item').forEach(c=>{
+    c.checked = chk.checked;
+    c.closest('tr').classList.toggle('marcado', chk.checked);
+  });
+}
+
+function gerarRelatorio(){
+  let marcados = [...document.querySelectorAll('.chk-item:checked')].map(c=>c.value);
+  let lista = marcados.length ? dadosPesquisa.filter(c=>marcados.includes(c.zap)) : dadosPesquisa;
+  if(!lista.length) return alert("Nenhum cadastro pra gerar relatório");
+  let linhas = lista.map((c,i)=>`<tr><td>${i+1}</td><td>${c.nome||''}</td><td>${c.zap||''}</td><td>${c.bairro||''}</td><td>${c.endereco||''}</td><td>${c.visita||''}</td></tr>`).join('');
+  let w = window.open('','_blank');
+  w.document.write(`<html><head><title>Relatório Novos Convertidos</title><style>body{font-family:Arial}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #999;padding:4px 6px}th{background:#0F766E;color:#fff}h2{text-align:center}</style></head><body><h2>Relatório Novos Convertidos - ${lista.length} pessoa(s)</h2><table><thead><tr><th>Nº</th><th>NOME</th><th>ZAP</th><th>BAIRRO</th><th>ENDEREÇO</th><th>VISITA</th></tr></thead><tbody>${linhas}</tbody></table><script>window.print()<\/script></body></html>`);
+  w.document.close();
+}
+
+
+  function filtrarTabela(texto){
   let b = texto.toLowerCase().trim();
   if(!b) return desenharTabela(dadosPesquisa);
   let f = dadosPesquisa.filter(c => Object.values(c).join(' ').toLowerCase().includes(b));
@@ -354,6 +375,11 @@ function editarConvertido(zap){
   zapOriginal = zap;
   let c = dadosPesquisa.find(x => x.zap === zap);
   if(!c) return;
+
+  // MOSTRA QUEM FEZ O CADASTRO
+  if(document.getElementById('usuario')) document.getElementById('usuario').value = c.usuario || "";
+  if(document.getElementById('quemLancou')) document.getElementById('quemLancou').value = c.quemLancou || "";
+
   document.getElementById('nome').value = c.nome || "";
   document.getElementById('zap').value = c.zap || "";
   document.getElementById('sexo').value = c.sexo || "";
@@ -365,7 +391,81 @@ function editarConvertido(zap){
   document.getElementById('obs').value = c.obs || "";
   let r = document.querySelector(`input[name="visita"][value="${c.visita}"]`);
   if(r) r.checked = true;
+
+  if(typeof verificarPermissaoExcluir === 'function') verificarPermissaoExcluir();
+
   trocarAba(1);
   atualizar();
   window.scrollTo({top:0, behavior:'smooth'});
+}
+
+// EXCLUIR - SÓ SE O CONTATO FOR (91) 98603-2155
+const ZAP_ADMIN = "91986032155";
+
+function verificarPermissaoExcluir(){
+  let campo = document.getElementById('quemLancou');
+  let btn = document.getElementById('btnExcluir');
+  if(!campo || !btn) return;
+  let numero = campo.value.replace(/\D/g,'');
+  btn.style.display = (numero === ZAP_ADMIN) ? 'block' : 'none';
+}
+
+// escuta quando digitar o contato e já confere ao abrir
+let campoQuemExcluir = document.getElementById('quemLancou');
+if(campoQuemExcluir){
+  campoQuemExcluir.addEventListener('input', verificarPermissaoExcluir);
+}
+verificarPermissaoExcluir();
+setInterval(verificarPermissaoExcluir, 1000);
+
+
+let resolverConfirmar = null;
+function perguntarExcluir(texto){
+  return new Promise(resolve=>{
+    resolverConfirmar = resolve;
+    document.getElementById('popupConfirmarTexto').innerText = texto;
+    document.getElementById('popupConfirmar').style.display = 'flex';
+  });
+}
+function fecharConfirmar(resposta){
+  document.getElementById('popupConfirmar').style.display = 'none';
+  if(resolverConfirmar) resolverConfirmar(resposta);
+}
+
+async function excluirSelecionados(){
+  let numero = document.getElementById('quemLancou').value.replace(/\D/g,'');
+  if(numero !== ZAP_ADMIN) return mostrarPopup("⛔ Só o administrador pode excluir.");
+  let marcados = [...document.querySelectorAll('.chk-item:checked')].map(c=>c.value).filter(Boolean);
+  if(!marcados.length) return mostrarPopup("Marca o quadradinho de quem tu quer excluir primeiro.");
+  if(!await perguntarExcluir("Quer mesmo excluir o item?")) return;
+
+  // TIRA DA LISTA NA HORA
+  dadosPesquisa = dadosPesquisa.filter(c => !marcados.includes(String(c.id)));
+  desenharTabela(dadosPesquisa);
+
+  // EXCLUI NA PLANILHA POR TRÁS, TODOS JUNTOS
+  await Promise.all(marcados.map(zap=>{
+    let q = new URLSearchParams({acao:"excluirConvertido", id:zap, quemLancou:document.getElementById('quemLancou').value});
+    return fetch(URL + "?" + q.toString()).catch(()=>{});
+  }));
+}
+
+// RECLAMA NA HORA QUE SAI DO WHATSAPP ERRADO
+let campoZap = document.getElementById('zap');
+if(campoZap){
+  campoZap.addEventListener('blur', ()=>{
+    let digitos = campoZap.value.replace(/\D/g,'');
+    if(digitos.length && digitos.length !== 11){
+      mostrarPopup('<b style="color:#DC2626">WhatsApp está incompleto.</b>\nPerdão Crente!\nEsse contato é <b style="color:#DC2626">MUITO IMPORTANTE</b> pra nós.\nPor gentileza, digite os <b style="color:#DC2626">11 números sequencialmente</b>\nassim 91986032155');
+      let btnOk = document.querySelector('#popupMsg button');
+      if(btnOk){
+        btnOk.onclick = ()=>{
+          document.getElementById('popupMsg').style.display='none';
+          campoZap.value = '';
+          atualizar();
+          setTimeout(()=>{ campoZap.focus(); }, 100);
+        };
+      }
+    }
+  });
 }

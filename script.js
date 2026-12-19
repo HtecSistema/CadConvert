@@ -4,6 +4,7 @@ const CHAVE_PENDENTES = 'convertidos_pendentes';
 const CHAVE_QUEM = 'quem_lancou_salvo';
 const CHAVE_USUARIO = 'usuario_salvo';
 let zapOriginal = "";
+let idOriginal = "";
 
 function getPendentes(){ try{ return JSON.parse(localStorage.getItem(CHAVE_PENDENTES)||'[]'); }catch(e){ return []; } }
 function setPendentes(l){ localStorage.setItem(CHAVE_PENDENTES, JSON.stringify(l)); atualizarAvisoOffline(); }
@@ -95,9 +96,24 @@ async function enviar(e){
     setTimeout(()=>{ elObs.focus(); }, 200);
     return;
   }
+  if(document.querySelector('input[name="statusVisita"]:checked')?.value === 'REALIZADA'){
+    if(!document.getElementById('respVisita').value.trim()){
+      mostrarPopup('Ainda há campo pra preencher.\nPor gentileza, preencha o campo Nome do responsável da visita');
+      trocarAba(3);
+      setTimeout(()=>{ document.getElementById('respVisita').focus(); }, 200);
+      return;
+    }
+    if(!document.getElementById('zapRespVisita').value.trim()){
+      mostrarPopup('Ainda há campo pra preencher.\nPor gentileza, preencha o campo Zap do responsável');
+      trocarAba(3);
+      setTimeout(()=>{ document.getElementById('zapRespVisita').focus(); }, 200);
+      return;
+    }
+  }
   btn.innerText = '⏳ SALVANDO...'; btn.disabled = true;
   let dados = {
     zapOriginal: zapOriginal,
+    idOriginal: idOriginal,
     usuario: document.getElementById('usuario') ? document.getElementById('usuario').value.trim() : "",
     quemLancou: document.getElementById('quemLancou') ? document.getElementById('quemLancou').value.trim() : "",
     nome: document.getElementById('nome').value.trim(),
@@ -109,6 +125,9 @@ async function enviar(e){
     endereco: document.getElementById('endereco').value.trim(),
     complemento: document.getElementById('complemento').value.trim(),
     visita: document.querySelector('input[name="visita"]:checked')?.value || "",
+    statusVisita: document.querySelector('input[name="statusVisita"]:checked')?.value || "PENDENTE",
+    respVisita: document.getElementById('respVisita').value.trim(),
+    zapRespVisita: document.getElementById('zapRespVisita').value.trim(),
     obs: document.getElementById('obs').value.trim()
   };
 
@@ -247,12 +266,12 @@ function desenharTabela(lista){
     return `<tr>
       <td class="col-check"><input type="checkbox" class="chk-item" value="${c.id||''}" onclick="event.stopPropagation();this.closest('tr').classList.toggle('marcado',this.checked)"></td>
       <td class="col-num">${i+1}</td>
-      <td class="fix-esq" onclick="editarConvertido('${c.zap}')" style="cursor:pointer">${c.nome||''}</td>
-      <td class="col-zap">📲 ${c.zap||''}</td>
+            <td class="fix-esq" onclick="editarConvertido('${c.id}')" style="cursor:pointer">${c.nome||''}</td>
+      <td class="col-zap"> ${c.zap||''}</td>
       <td>${c.sexo||''}</td>
       <td>${c.idade||''}</td>
       <td>${c.conjugal||''}</td>
-      <td>🏠 ${c.bairro||''}</td>
+      <td>${c.bairro||''}</td>
       <td>${c.endereco||''} ${c.complemento||''}</td>
       <td class="fix-dir">${pill}</td>
     </tr>`;
@@ -275,7 +294,6 @@ function gerarRelatorio(){
   w.document.write(`<html><head><title>Relatório Novos Convertidos</title><style>body{font-family:Arial}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #999;padding:4px 6px}th{background:#0F766E;color:#fff}h2{text-align:center}</style></head><body><h2>Relatório Novos Convertidos - ${lista.length} pessoa(s)</h2><table><thead><tr><th>Nº</th><th>NOME</th><th>ZAP</th><th>BAIRRO</th><th>ENDEREÇO</th><th>VISITA</th></tr></thead><tbody>${linhas}</tbody></table><script>window.print()<\/script></body></html>`);
   w.document.close();
 }
-
 
   function filtrarTabela(texto){
   let b = texto.toLowerCase().trim();
@@ -371,14 +389,17 @@ function limparFormulario(){
   setTimeout(()=>{ document.getElementById('nome').focus(); }, 200);
 }
 
-function editarConvertido(zap){
-  zapOriginal = zap;
-  let c = dadosPesquisa.find(x => x.zap === zap);
+function editarConvertido(id){
+  let c = dadosPesquisa.find(x => String(x.id) === String(id));
   if(!c) return;
-
+  zapOriginal = c.zap;
+  idOriginal = c.id;
   // MOSTRA QUEM FEZ O CADASTRO
   if(document.getElementById('usuario')) document.getElementById('usuario').value = c.usuario || "";
   if(document.getElementById('quemLancou')) document.getElementById('quemLancou').value = c.quemLancou || "";
+  let ehAdmin = String(c.quemLancou || "").replace(/\D/g,'') === "91986032155";
+  if(document.getElementById('usuario')) document.getElementById('usuario').readOnly = !ehAdmin;
+  if(document.getElementById('quemLancou')) document.getElementById('quemLancou').readOnly = !ehAdmin;
 
   document.getElementById('nome').value = c.nome || "";
   document.getElementById('zap').value = c.zap || "";
@@ -391,6 +412,17 @@ function editarConvertido(zap){
   document.getElementById('obs').value = c.obs || "";
   let r = document.querySelector(`input[name="visita"][value="${c.visita}"]`);
   if(r) r.checked = true;
+  let realizada = String(c.statusVisita||'').toUpperCase().includes('REALIZADA');
+  document.querySelectorAll('input[name="statusVisita"]').forEach(x=>{
+    x.disabled = false;
+    x.checked = realizada ? x.value==='REALIZADA' : x.value==='PENDENTE';
+  });
+  document.getElementById('respVisita').value = c.respVisita || "";
+  document.getElementById('zapRespVisita').value = c.zapRespVisita || "";
+  document.getElementById('camposResponsavel').style.display = realizada ? 'flex' : 'none';
+  let travaResp = (c.respVisita || c.zapRespVisita) && String(c.quemLancou || "").replace(/\D/g,'') !== "91996358365";
+  document.getElementById('respVisita').readOnly = !!travaResp;
+  document.getElementById('zapRespVisita').readOnly = !!travaResp;
 
   if(typeof verificarPermissaoExcluir === 'function') verificarPermissaoExcluir();
 
@@ -417,7 +449,6 @@ if(campoQuemExcluir){
 }
 verificarPermissaoExcluir();
 setInterval(verificarPermissaoExcluir, 1000);
-
 
 let resolverConfirmar = null;
 function perguntarExcluir(texto){
@@ -469,3 +500,26 @@ if(campoZap){
     }
   });
 }
+
+function bloquearStatus(){
+  document.querySelectorAll('input[name="statusVisita"]').forEach(r=>{
+    r.disabled = true;
+    r.checked = (r.value === 'PENDENTE');
+  });
+}
+function desbloquearStatus(){
+  document.querySelectorAll('input[name="statusVisita"]').forEach(r=> r.disabled = false);
+}
+bloquearStatus();
+document.getElementById('form').addEventListener('reset', ()=> setTimeout(()=>{ bloquearStatus(); document.getElementById('camposResponsavel').style.display='none'; idOriginal = ""; }, 50));
+document.getElementById('tabelaPesquisa').addEventListener('click', e=>{
+  if(e.target.type === 'checkbox') return;
+  setTimeout(desbloquearStatus, 100);
+});
+
+document.querySelectorAll('input[name="statusVisita"]').forEach(r=>{
+  r.addEventListener('change', ()=>{
+    document.getElementById('camposResponsavel').style.display =
+      document.querySelector('input[name="statusVisita"]:checked')?.value === 'REALIZADA' ? 'flex' : 'none';
+  });
+});

@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="style.css">
 <script>
 if(!location.search.includes('v=')){
-  location.replace(location.pathname + '?v=9');
+  location.replace(location.pathname + '?v=10');
 }
 </script>
 </head>
@@ -36,7 +36,8 @@ if(!location.search.includes('v=')){
   </div>
 
   <div class="abas">
-<button type="button" class="aba-btn ativo" id="btnAba1" onclick="trocarAba(1); document.getElementById('btnProx').style.display='block'; setTimeout(()=>document.getElementById('nome').focus(),150)">👤 Dados Pessoais</button>
+<button type="button" class="aba-btn ativo" id="btnAba0" onclick="trocarAba(0); setTimeout(()=>document.getElementById('usuario').focus(),150)">✍️ Usuario</button>
+<button type="button" class="aba-btn " id="btnAba1" onclick="trocarAba(1); document.getElementById('btnProx').style.display='block'; setTimeout(()=>document.getElementById('nome').focus(),150)">👤 Dados Pessoais</button>
 <button type="button" class="aba-btn" id="btnAba2" onclick="trocarAba(2); document.getElementById('btnProx').style.display='block'; setTimeout(()=>document.getElementById('endereco').focus(),150)">🏠 Endereço</button>
 <button type="button" class="aba-btn" id="btnAba3" onclick="document.querySelectorAll('.step').forEach(s=>s.classList.remove('ativo'));document.getElementById('step3').classList.add('ativo');document.querySelectorAll('.aba-btn').forEach(b=>b.classList.remove('ativo'));document.getElementById('btnAba3').classList.add('ativo');document.getElementById('btnProx').style.display='none';document.getElementById('btnVoltar').style.display='block';document.getElementById('btnVoltar').onclick=()=>{trocarAba(2); document.getElementById('btnProx').style.display='block'; setTimeout(()=>document.getElementById('endereco').focus(),150)}; setTimeout(()=>document.getElementById('obs').focus(),150)">💚 Visita</button>
 <button type="button" class="aba-btn" id="btnAba4" onclick="document.querySelectorAll('.step').forEach(s=>s.classList.remove('ativo'));document.getElementById('step4').classList.add('ativo');document.querySelectorAll('.aba-btn').forEach(b=>b.classList.remove('ativo'));document.getElementById('btnAba4').classList.add('ativo');document.getElementById('btnProx').style.display='block'">🔒 Pesquisa</button>
@@ -44,22 +45,26 @@ if(!location.search.includes('v=')){
 
   <form id="form" onsubmit="enviar(event)" novalidate>
 
-<div class="card">
+<div class="card step ativo" id="step0">
   <div style="display:flex;gap:12px">
         <div style="flex:1;min-width:0">
-      <label style="margin-top:0">Quem está lançando? *</label>
+      <label style="margin-top:0">1 - Quem está lançando? *</label>
       <input id="usuario" placeholder="Digite aqui seu nome" required>
     </div>
     <div style="flex:1;min-width:0">
-      <label style="margin-top:0">Contato *</label>
+      <label style="margin-top:0">2 - Contato *</label>
       <input id="quemLancou" placeholder="(91) 90000-0000" inputmode="tel" maxlength="15" oninput="maskZap(this)" required>
     </div>
   </div>
   <div class="hint">Seu telefone, pra saber quem lançou esse cadastro.</div>
+    <div class="wrap-cruzada">
+    <label>3 - Nome da Cruzada/Culto</label>
+    <input id="cruzadaCulto" placeholder="Digite a cruzada/culto..." autocomplete="off" oninput="this.value=this.value.toUpperCase(); filtrarCruzada(this.value)" style="text-transform:uppercase">
+    <div id="sugestoesCruzada"></div>
+  </div>
 </div>
 
-    <div class="card step ativo" id="step1">
-      <div class="badge">👤 Dados Pessoais</div>
+    <div class="card step " id="step1">
       <div>
         <div>
 
@@ -75,7 +80,7 @@ if(!location.search.includes('v=')){
 <input id="zap" placeholder="(91) 90000-0000" inputmode="tel" maxlength="15" oninput="maskZap(this)">
         </div>
         <div>
-          <label>4 - Sexo <span>*</span></label>
+          <label>3 - Sexo <span>*</span></label>
           <select id="sexo" required>
             <option value="" selected disabled>Selecione...</option>
             <option value="FEMININO">👩 Feminino</option>
@@ -86,7 +91,7 @@ if(!location.search.includes('v=')){
 
       <div class="grid2">
         <div>
-          <label>5 - Faixa Etária <span>*</span></label>
+          <label>4 - Faixa Etária <span>*</span></label>
           <select id="idade" required>
             <option value="" selected disabled>Selecione...</option>
             <option value="Criança (0-11 anos)">🧒 Criança (0-11 anos)</option>
@@ -97,7 +102,7 @@ if(!location.search.includes('v=')){
           </select>
         </div>
         <div>
-          <label>6 - Situação Conjugal <span>*</span></label>
+          <label>5 - Situação Conjugal <span>*</span></label>
           <select id="conjugal" required>
             <option value="" selected disabled>Selecione...</option>
             <option value="CASADO">💍 Casado(a)</option>
@@ -109,60 +114,64 @@ if(!location.search.includes('v=')){
     </div>
 
 <div class="card step" id="step2">
-  <div class="badge">🏠 Localização</div>
-  <label>7 - Endereço (nome da rua e numero) <span>*</span></label>
+  <label>1 - Endereço<span>*</span></label>
   <input id="endereco" placeholder="Rua, número..." required>
 
   <div class="wrap-bairro">
-    <label>8 - Bairro</label>
+    <label>2 - Bairro</label>
     <input id="bairro" placeholder="Digite o bairro..." autocomplete="off" oninput="this.value=this.value.toUpperCase(); filtrarBairro(this.value)" style="text-transform:uppercase">
     <div id="sugestoesBairro"></div>
   </div>
 
   <div>
-    <label>9 - Complemento</label>
+    <label>3 - Complemento</label>
     <input id="complemento" placeholder="Ex: Casa azul, fundos, apto 201">
   </div>
 </div>
 
 <div class="card step" id="step3">
-  <div class="badge">💚 Visita</div>
-  <label>3 - Aceita Visita? <span>*</span></label>
+
+<label>1 - Definição</label>
+<div class="opt">
+  <label><input type="radio" name="definicao" id="aceitacao" class="bolinha" value="Aceitação"> Aceitação</label>
+  <label><input type="radio" name="definicao" id="pedidoOracao" class="bolinha" value="Pedido de oração"> Pedido de oração</label>
+</div>
+
+  <label>2 - Aceita Visita? <span>*</span></label>
   <div class="opt">
-    <label><input type="radio" name="visita" value="SIM" required> ✅ Sim, pode me visitar!</label>
-    <label><input type="radio" name="visita" value="NÃO"> 🙏 Não, por enquanto não</label>
+    <label><input type="radio" name="visita" value="SIM" required> Sim!</label>
+    <label><input type="radio" name="visita" value="NÃO"> Não</label>
   </div>
 
-<label>Status da Visita</label>
+<label>3 - Status da Visita</label>
 <div class="opt" id="optStatus">
-  <label><input type="radio" name="statusVisita" value="REALIZADA" disabled> ✅ Visita Realizada</label>
-  <label><input type="radio" name="statusVisita" value="PENDENTE" checked disabled> ⏳ Pendente</label>
+  <label><input type="radio" name="statusVisita" value="REALIZADA" disabled> Visita Realizada</label>
+  <label><input type="radio" name="statusVisita" value="PENDENTE" checked disabled> Pendente</label>
 </div>
 
 <div id="camposResponsavel" style="display:none;gap:12px">
   <div style="flex:1;min-width:0">
-    <label>Responsável da Visita</label>
+    <label>4 - Responsável da Visita</label>
     <input id="respVisita" placeholder="Nome de quem visitou">
   </div>
   <div style="flex:1;min-width:0">
-    <label>Zap do Responsável</label>
+    <label>5 - Zap do Responsável</label>
     <input id="zapRespVisita" placeholder="(91) 90000-0000" inputmode="tel" maxlength="15" oninput="maskZap(this)">
   </div>
 </div>
 
-<label>Observações / Pedido de oração <span>*</span></label>
+<label>6 - Observações / Pedido de oração <span>*</span></label>
 
 <textarea id="obs" placeholder="Acrescentar qualquer observação ou algum pedido de oração?" required></textarea>
 </div>
 
 <div class="card step" id="step4">
-  <div class="badge">🔍 Pesquisa</div>
   <p class="sub">Pesquisa por nome, bairro, zap ou visita. A tabela atualiza na hora.</p>
 
   <div class="pesquisa-linha">
   <div class="pesquisa-wrap">
     <span>🔍</span>
-    <input id="pesquisaConvertido" placeholder="Pesquisar... nome, bairro, zap, visita..." oninput="filtrarTabela(this.value)">
+    <input id="pesquisaConvertido" placeholder="1 - Pesquisar... nome, bairro, zap, visita..." oninput="filtrarTabela(this.value)">
   </div>
 <button type="button" class="btn-atualizar" onclick="carregarPesquisa()">↻ Atualizar</button>
 <button type="button" class="btn-atualizar" style="background:#1E1B4B" onclick="gerarRelatorio()">🖨️ Relatório</button>
@@ -209,7 +218,7 @@ if(!location.search.includes('v=')){
   <div style="background:#fff;border-radius:12px;padding:24px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.30)">
     <div style="font-size:16px;font-weight:800;color:#0F766E;margin-bottom:12px">⚠️ Campo Obrigatório</div>
     <div id="popupTexto" style="font-size:14px;color:#333;line-height:1.6;white-space:pre-line;text-align:center"></div>
-    <button type="button" onclick="document.getElementById('popupMsg').style.display='none'" style="margin-top:20px;background:#0F766E;color:#fff;border:none;padding:13px 22px;border-radius:8px;font-weight:800;font-size:15px;cursor:pointer;width:100%">OK</button>
+<button type="button" onclick="document.getElementById('popupMsg').style.display='none'; setTimeout(()=>document.getElementById('obs').focus(),100)" style="margin-top:20px;background:#0F766E;color:#fff;border:none;padding:13px 22px;border-radius:8px;font-weight:800;font-size:15px;cursor:pointer;width:100%">OK</button>
   </div>
 </div>
 
@@ -223,6 +232,9 @@ if(!location.search.includes('v=')){
     </div>
   </div>
 </div>
-<script src="script.js?v=9"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="script.js?v=pdf1"></script>
+<script src="script.js?v=10"></script>
 </body>
 </html>

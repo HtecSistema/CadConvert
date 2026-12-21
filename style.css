@@ -209,26 +209,36 @@ html,body{
 }
 .pesquisa-linha > div:last-child{
   display:grid !important;
-  grid-template-columns:repeat(3,minmax(0,1fr)) !important;
-  gap:4px !important;
+  grid-template-columns:repeat(6,minmax(0,1fr)) !important;
+  gap:3px !important;
   margin-top:0 !important;
   width:100% !important;
 }
-/* azul - botões mais pra cima e mais baixos */
 .pesquisa-linha button{
   width:100% !important;
   min-width:0 !important;
   height:32px !important;
   min-height:32px !important;
-  padding:0 2px !important;
+  padding:0 1px !important;
   margin:0 !important;
-  font-size:11px !important;
+  font-size:9px !important;
+  letter-spacing:-.4px !important;
   white-space:nowrap !important;
-  overflow:visible !important;
+  overflow:hidden !important;
   text-overflow:clip !important;
-  border-radius:10px !important;
+  border-radius:8px !important;
+  background:#DBEAFE !important;
+  color:#1E3A8A !important;
+  border:1px solid #BFDBFE !important;
+  font-weight:800 !important;
 }
-button[onclick*="carregarPesquisa"],
+button[onclick*="excluirSelecionados"]{
+  background:#DC2626 !important;
+  color:#fff !important;
+  border:1px solid #DC2626 !important;
+}
+
+]button[onclick*="carregarPesquisa"],
 button[onclick*="abrirBairros"],
 button[onclick*="relatorio" i],
 button[onclick*="limpar" i],

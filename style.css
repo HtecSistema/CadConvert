@@ -129,3 +129,100 @@ input:focus,textarea:focus,select:focus{border-color:#14B8A6;background:#fff;box
 .listview tbody .fix-esq{position:static !important;left:auto !important}
 .listview thead .fix-esq{position:sticky !important;top:0 !important;left:auto !important;z-index:30 !important;background:#0F766E !important}
 .listview thead .fix-dir{position:sticky !important;top:0 !important;right:0 !important;z-index:30 !important;background:#0F766E !important}
+
+.chk-guia{
+  appearance:none;
+  -webkit-appearance:none;
+  width:18px;
+  height:18px;
+  border:2px solid #9CA3AF;
+  border-radius:7px;
+  background:#fff;
+  cursor:pointer;
+  position:relative;
+  flex-shrink:0;
+}
+.chk-guia:checked{
+  background:#0F766E;
+  border-color:#0F766E;
+}
+.chk-guia:checked::after{
+  content:'✓';
+  color:#fff;
+  font-size:14px;
+  font-weight:800;
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-54%);
+}
+
+/* ALTURA IGUAL EM TODAS AS ABAS */
+.card.step{
+  padding-top:10px !important;
+}
+.card.step label:not(.opt label){
+  display:block;
+  min-height:18px;
+  line-height:18px;
+  margin:8px 0 4px !important;
+}
+.card.step input:not([type="radio"]):not([type="checkbox"]),
+.card.step select{
+  height:40px;
+  box-sizing:border-box;
+  margin:0 !important;
+}
+.card.step .grid2{
+  margin:0 !important;
+}
+.card.step textarea{
+  min-height:40px;
+  box-sizing:border-box;
+  margin:0 !important;
+}
+/* PESQUISA COMPACTA */
+.card.step:has(.pesquisa-linha){
+  padding-top:8px !important;
+}
+.pesquisa-linha{
+  gap:4px !important;
+  margin:0 0 4px !important;
+}
+/* azul - botões mais pra cima e mais baixos */
+.pesquisa-linha button{
+  transform:translateY(-8px) !important;
+  height:28px !important;
+  min-height:28px !important;
+  padding:0 6px !important;
+  margin:0 !important;
+  font-size:10.5px !important;
+}
+button[onclick*="carregarPesquisa"],
+button[onclick*="abrirBairros"],
+button[onclick*="relatorio" i],
+button[onclick*="limpar" i],
+button[onclick*="enviarZap"]{
+  background:#DBEAFE !important;
+  color:#1E3A8A !important;
+  border:1px solid #BFDBFE !important;
+  font-weight:800 !important;
+}
+/* roxo - busca mais pra cima e mais baixa */
+.pesquisa-wrap{
+  min-height:28px !important;
+  padding:0 6px 0 10px !important;
+  margin:0 !important;
+}
+.pesquisa-wrap input{
+  height:22px !important;
+  padding:0 !important;
+}
+/* vermelho - tabela rente no Carregando */
+.total-pesquisa{
+  margin:0 0 3px !important;
+  padding:3px 10px !important;
+}
+.tabela-scroll{
+  margin-top:0 !important;
+}

@@ -172,10 +172,12 @@ if(!location.search.includes('v=')){
   <div class="pesquisa-wrap">
     <span>🔍</span>
     <input id="pesquisaConvertido" placeholder="1 - Pesquisar... nome, bairro, zap, visita..." oninput="filtrarTabela(this.value)">
+    <button type="button" onclick="abrirBairros()" style="border:none;background:#0F766E;color:#fff;border-radius:8px;padding:6px 10px;font-weight:800;cursor:pointer;white-space:nowrap">🏠 Bairros</button>
   </div>
 <button type="button" class="btn-atualizar" onclick="carregarPesquisa()">↻ Atualizar</button>
 <button type="button" class="btn-atualizar" style="background:#1E1B4B" onclick="gerarRelatorio()">🖨️ Relatório</button>
 <button type="button" class="btn-atualizar" id="btnExcluir" style="background:#DC2626;display:none" onclick="excluirSelecionados()">🗑️ Excluir</button>
+<button type="button" class="btn-atualizar" style="background:#6B7280" onclick="limparPesquisa()">🧹 Limpar</button>
 </div>
 <div id="totalPesquisa" class="total-pesquisa">Carregando...</div>
 
@@ -230,6 +232,14 @@ if(!location.search.includes('v=')){
       <button type="button" onclick="fecharConfirmar(false)" style="flex:1;background:#E5E7EB;color:#111;border:none;padding:13px;border-radius:8px;font-weight:800;cursor:pointer">Cancelar</button>
       <button type="button" onclick="fecharConfirmar(true)" style="flex:1;background:#DC2626;color:#fff;border:none;padding:13px;border-radius:8px;font-weight:800;cursor:pointer">Sim, excluir</button>
     </div>
+  </div>
+</div>
+
+<div id="popupBairros" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10001;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:12px;padding:20px;max-width:360px;width:100%;max-height:80vh;display:flex;flex-direction:column">
+    <div style="font-size:16px;font-weight:800;color:#0F766E;margin-bottom:12px">🏠 Bairros cadastrados</div>
+    <div id="listaBairrosPopup" style="overflow-y:auto"></div>
+    <button type="button" onclick="document.getElementById('popupBairros').style.display='none'" style="margin-top:16px;background:#E5E7EB;color:#111;border:none;padding:13px;border-radius:8px;font-weight:800;cursor:pointer">Fechar</button>
   </div>
 </div>
 

@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="style.css">
 <script>
 if(!location.search.includes('v=')){
-  location.replace(location.pathname + '?v=10');
+  location.replace(location.pathname + '?v=11');
 }
 </script>
 </head>
@@ -168,18 +168,23 @@ if(!location.search.includes('v=')){
 <div class="card step" id="step4">
   <p class="sub">Pesquisa por nome, bairro, zap ou visita. A tabela atualiza na hora.</p>
 
-  <div class="pesquisa-linha">
+<div class="pesquisa-linha">
   <div class="pesquisa-wrap">
     <span>🔍</span>
     <input id="pesquisaConvertido" placeholder="1 - Pesquisar... nome, bairro, zap, visita..." oninput="filtrarTabela(this.value)">
-    <button type="button" onclick="abrirBairros()" style="border:none;background:#0F766E;color:#fff;border-radius:8px;padding:6px 10px;font-weight:800;cursor:pointer;white-space:nowrap">🏠 Bairros</button>
   </div>
-<button type="button" class="btn-atualizar" onclick="carregarPesquisa()">↻ Atualizar</button>
-<button type="button" class="btn-atualizar" style="background:#1E1B4B" onclick="gerarRelatorio()">🖨️ Relatório</button>
-<button type="button" class="btn-atualizar" id="btnExcluir" style="background:#DC2626;display:none" onclick="excluirSelecionados()">🗑️ Excluir</button>
-<button type="button" class="btn-atualizar" style="background:#6B7280" onclick="limparPesquisa()">🧹 Limpar</button>
+  <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px">
+<button type="button" class="btn-atualizar" style="font-size:10px;padding:9px 2px;white-space:nowrap" onclick="carregarPesquisa()">↻ Atualizar</button>
+    <button type="button" onclick="abrirBairros()" style="border:none;background:#0F766E;color:#fff;border-radius:8px;padding:9px 2px;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap">🏠 Bairros</button>
+    <button type="button" class="btn-atualizar" style="font-size:10px;padding:9px 2px;white-space:nowrap;background:#1E1B4B" onclick="gerarRelatorio()">🖨️ Relatório</button>
+    <button type="button" class="btn-atualizar" id="btnExcluir" style="font-size:10px;padding:9px 2px;white-space:nowrap;background:#DC2626;display:none" onclick="excluirSelecionados()">🗑️ Excluir</button>
+    <button type="button" class="btn-atualizar" style="font-size:10px;padding:9px 2px;white-space:nowrap;background:#6B7280" onclick="limparPesquisa()">🧹 Limpar</button>
+    <button type="button" onclick="enviarZap()" style="border:none;background:#25D366;color:#fff;border-radius:8px;padding:9px 2px;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap">📲 Enviar Zap</button>
+  </div>
 </div>
+
 <div id="totalPesquisa" class="total-pesquisa">Carregando...</div>
+
 
 <div class="tabela-scroll">
   <table class="listview">
@@ -245,6 +250,6 @@ if(!location.search.includes('v=')){
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="script.js?v=pdf1"></script>
-<script src="script.js?v=10"></script>
+<script src="script.js?v=11"></script>
 </body>
 </html>

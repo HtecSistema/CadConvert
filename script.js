@@ -708,3 +708,25 @@ document.addEventListener('click', e=>{
     if(box) box.style.display='none';
   }
 });
+
+function limparPesquisa(){
+  document.getElementById('pesquisaConvertido').value = "";
+  let chk = document.getElementById('chkTodos');
+  if(chk) chk.checked = false;
+  dadosPesquisa = [];
+  document.getElementById('totalPesquisa').innerText = "✅ 0 cadastro(s) encontrado(s)";
+  document.getElementById('tabelaPesquisa').innerHTML = '<tr><td colspan="10" style="text-align:center;padding:20px">Lista limpa. Clica em Atualizar pra carregar de novo.</td></tr>';
+}
+
+function abrirBairros(){
+  let bairros = [...new Set(dadosPesquisa.map(c=>String(c.bairro||"").trim().toUpperCase()).filter(Boolean))].sort();
+  document.getElementById('listaBairrosPopup').innerHTML = bairros.length
+    ? bairros.map(b=>`<div onclick="escolherBairro('${b}')" style="padding:12px;border-bottom:1px solid #E5E7EB;font-weight:700;cursor:pointer">${b}</div>`).join('')
+    : '<div style="padding:12px">Nenhum bairro. Clica em Atualizar primeiro.</div>';
+  document.getElementById('popupBairros').style.display = 'flex';
+}
+function escolherBairro(b){
+  document.getElementById('popupBairros').style.display = 'none';
+  document.getElementById('pesquisaConvertido').value = b;
+  filtrarTabela(b);
+}

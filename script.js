@@ -3,6 +3,26 @@ const ZAP_EQUIPE = "5591999999999";
 const CHAVE_PENDENTES = 'convertidos_pendentes';
 const CHAVE_QUEM = 'quem_lancou_salvo';
 const CHAVE_USUARIO = 'usuario_salvo';
+const CHAVE_CRUZADA = 'cruzada_salva';
+const CHAVE_CRUZADA_DATA = 'cruzada_data';
+function hojeStr(){ return new Date().toLocaleDateString('pt-BR'); }
+function salvarCruzada(){
+  let el = document.getElementById('cruzadaCulto');
+  if(!el) return;
+  localStorage.setItem(CHAVE_CRUZADA, el.value);
+  localStorage.setItem(CHAVE_CRUZADA_DATA, hojeStr());
+}
+function restaurarCruzada(){
+  let el = document.getElementById('cruzadaCulto');
+  if(!el) return;
+  if(localStorage.getItem(CHAVE_CRUZADA_DATA) === hojeStr()){
+    el.value = localStorage.getItem(CHAVE_CRUZADA) || "";
+  } else {
+    el.value = "";
+    localStorage.removeItem(CHAVE_CRUZADA);
+    localStorage.removeItem(CHAVE_CRUZADA_DATA);
+  }
+}
 let zapOriginal = "";
 let idOriginal = "";
 
@@ -66,8 +86,9 @@ async function enviar(e){
 
   // VALIDAÇÃO DO SISTEMA - AVISA E VAI PRA ABA DO CAMPO
   let camposObrigatorios = [
-    {id:'usuario', aba:1, msg:'Por gentileza, preencha o campo Quem está lançando'},
-    {id:'quemLancou', aba:1, msg:'Por gentileza, preencha o campo Contato'},
+    {id:'usuario', aba:0, msg:'Por gentileza, preencha o campo Quem está lançando'},
+    {id:'quemLancou', aba:0, msg:'Por gentileza, preencha o campo Contato'},
+    {id:'cruzadaCulto', aba:0, msg:'Por gentileza, preencha o campo Nome da Cruzada/Culto'},
     {id:'nome', aba:1, msg:'Por gentileza, preencha o campo Nome Completo'},
     {id:'sexo', aba:1, msg:'Por gentileza, preencha o campo Sexo'},
     {id:'idade', aba:1, msg:'Por gentileza, preencha o campo Faixa Etária'},
@@ -84,6 +105,11 @@ async function enviar(e){
       return;
     }
   }
+  if(!document.querySelector('input[name="definicao"]:checked')){
+    mostrarPopup('Ainda há campo pra preencher.\nPor gentileza, preencha o campo Definição');
+    trocarAba(3);
+    return;
+  }
   if(!document.querySelector('input[name="visita"]:checked')){
     mostrarPopup('Ainda há campo pra preencher.\nPor gentileza, preencha o campo Aceita Visita');
     trocarAba(3);
@@ -91,9 +117,10 @@ async function enviar(e){
   }
   let elObs = document.getElementById('obs');
   if(elObs && !elObs.value.trim()){
+
+window.campoFocoPopup = 'obs';
     mostrarPopup('Ainda há campo pra preencher.\nPor gentileza, preencha o campo Observações / Pedido de oração');
     trocarAba(3);
-    setTimeout(()=>{ elObs.focus(); }, 200);
     return;
   }
   if(document.querySelector('input[name="statusVisita"]:checked')?.value === 'REALIZADA'){
@@ -128,7 +155,9 @@ async function enviar(e){
     statusVisita: document.querySelector('input[name="statusVisita"]:checked')?.value || "PENDENTE",
     respVisita: document.getElementById('respVisita').value.trim(),
     zapRespVisita: document.getElementById('zapRespVisita').value.trim(),
-    obs: document.getElementById('obs').value.trim()
+    obs: document.getElementById('obs').value.trim(),
+    definicao: document.querySelector('input[name="definicao"]:checked')?.value || "",
+    cruzadaCulto: document.getElementById('cruzadaCulto').value.trim()
   };
 
   let d = null;
@@ -146,6 +175,7 @@ async function enviar(e){
     let usuarioSalvo = document.getElementById('usuario') ? document.getElementById('usuario').value : "";
     let quemSalvo = document.getElementById('quemLancou') ? document.getElementById('quemLancou').value : "";
     document.getElementById('form').reset();
+    restaurarCruzada();
     if(document.getElementById('usuario')) document.getElementById('usuario').value = usuarioSalvo;
     if(document.getElementById('quemLancou')) document.getElementById('quemLancou').value = quemSalvo;
     zapOriginal = "";
@@ -163,6 +193,7 @@ async function enviar(e){
   let usuarioSalvo2 = document.getElementById('usuario') ? document.getElementById('usuario').value : "";
   let quemSalvo2 = document.getElementById('quemLancou') ? document.getElementById('quemLancou').value : "";
   document.getElementById('form').reset();
+  restaurarCruzada();
   if(document.getElementById('usuario')) document.getElementById('usuario').value = usuarioSalvo2;
   if(document.getElementById('quemLancou')) document.getElementById('quemLancou').value = quemSalvo2;
   zapOriginal = "";
@@ -214,6 +245,10 @@ if(campoQuem){
   });
 }
 
+restaurarCruzada();
+let campoCruzada = document.getElementById('cruzadaCulto');
+if(campoCruzada) campoCruzada.addEventListener('input', salvarCruzada);
+
 atualizar();
 atualizarAvisoOffline();
 window.addEventListener('online', ()=>{
@@ -221,22 +256,23 @@ window.addEventListener('online', ()=>{
   if(lista.length) atualizarAvisoOffline();
 });
 
-let abaAtual = 1;
+let abaAtual = 0;
 function trocarAba(n){
   abaAtual = n;
-  [1,2,3,4].forEach(i=>{
+  [0,1,2,3,4].forEach(i=>{
     let s = document.getElementById('step'+i);
     let b = document.getElementById('btnAba'+i);
     if(s) s.classList.toggle('ativo', i===n);
     if(b) b.classList.toggle('ativo', i===n);
   });
   let btnV = document.getElementById('btnVoltar');
-  if(btnV){ btnV.style.display = n===1 ? 'none' : 'block'; btnV.onclick = ()=> trocarAba(n-1); }
+  if(btnV){ btnV.style.display = n===0 ? 'none' : 'block'; btnV.onclick = ()=> trocarAba(n-1); }
   let btnP = document.getElementById('btnProx');
   if(btnP){ btnP.style.display = n===3 ? 'none' : 'block'; btnP.innerText = 'Continuar →'; }
   window.scrollTo({top:0, behavior:'smooth'});
   if(n===4 && !dadosPesquisa.length) carregarPesquisa();
 }
+
 function proximaAba(){
   if(abaAtual < 4) trocarAba(abaAtual+1);
 }
@@ -286,13 +322,108 @@ function marcarTodos(chk){
 }
 
 function gerarRelatorio(){
-  let marcados = [...document.querySelectorAll('.chk-item:checked')].map(c=>c.value);
-  let lista = marcados.length ? dadosPesquisa.filter(c=>marcados.includes(c.zap)) : dadosPesquisa;
+  let marcados = [...document.querySelectorAll('.chk-item:checked')].map(c=>String(c.value));
+  let lista = marcados.length ? dadosPesquisa.filter(c=>marcados.includes(String(c.id))) : [...dadosPesquisa];
   if(!lista.length) return alert("Nenhum cadastro pra gerar relatório");
-  let linhas = lista.map((c,i)=>`<tr><td>${i+1}</td><td>${c.nome||''}</td><td>${c.zap||''}</td><td>${c.bairro||''}</td><td>${c.endereco||''}</td><td>${c.visita||''}</td></tr>`).join('');
-  let w = window.open('','_blank');
-  w.document.write(`<html><head><title>Relatório Novos Convertidos</title><style>body{font-family:Arial}table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #999;padding:4px 6px}th{background:#0F766E;color:#fff}h2{text-align:center}</style></head><body><h2>Relatório Novos Convertidos - ${lista.length} pessoa(s)</h2><table><thead><tr><th>Nº</th><th>NOME</th><th>ZAP</th><th>BAIRRO</th><th>ENDEREÇO</th><th>VISITA</th></tr></thead><tbody>${linhas}</tbody></table><script>window.print()<\/script></body></html>`);
-  w.document.close();
+  if(!window.jspdf) return alert('❌ A biblioteca do PDF não carregou');
+  lista.sort((a,b)=>String(a.nome||'').localeCompare(String(b.nome||''),'pt-BR'));
+  let sim = lista.filter(c=>String(c.visita||'').toUpperCase().includes('SIM')).length;
+  let masc = lista.filter(c=>String(c.sexo||'').toUpperCase().includes('MASC')).length;
+  let fem = lista.filter(c=>String(c.sexo||'').toUpperCase().includes('FEM')).length;
+  let hoje = new Date().toLocaleDateString('pt-BR');
+  let totalFolhas = Math.ceil(lista.length/26);
+
+  let capa = document.createElement('div');
+  capa.id = 'capaPDF';
+  capa.innerHTML = '<div style="background:#fff;padding:28px 36px;border-radius:20px;box-shadow:0 20px 50px rgba(0,0,0,.35);font-size:22px;font-weight:800;color:#0F766E;text-align:center">⏳<br>Gerando PDF...</div>';
+  capa.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:99999;display:flex;align-items:center;justify-content:center';
+  document.body.appendChild(capa);
+
+  setTimeout(()=>{
+    const { jsPDF } = window.jspdf;
+    let doc = new jsPDF({unit:'mm',format:'a4',orientation:'landscape'});
+    let cols = [
+      {t:'Nº',w:8},{t:'NOME',w:38},{t:'ZAP',w:34},{t:'SEXO',w:24},
+      {t:'FAIXA',w:32},{t:'BAIRRO',w:28},{t:'ENDEREÇO',w:32},{t:'ACEITACAO',w:25},{t:'CRUZADA/CULTO',w:27},{t:'VISITA',w:32}
+    ];
+      for(let p=0;p<totalFolhas;p++){
+      if(p>0) doc.addPage();
+      doc.setFont('helvetica','bold'); doc.setFontSize(13); doc.setTextColor(17,17,17);
+      doc.text('Relatório Novos Convertidos',8,12);
+      doc.setFontSize(9); doc.setFont('helvetica','normal');
+      doc.text('Pág. '+(p+1)+'/'+totalFolhas,289,12,{align:'right'});
+      doc.setFontSize(9); doc.setTextColor(85,85,85);
+      doc.text('Gerado em '+hoje+' • '+(marcados.length?'Somente os selecionados':'Todos os cadastros'),8,17);
+      doc.setDrawColor(15,118,110); doc.setLineWidth(0.6); doc.line(8,19,289,19);
+      doc.setFontSize(10); doc.setTextColor(17,17,17);
+      doc.text('Total: '+lista.length+'    Aceita visita: '+sim+'    Masculino: '+masc+'    Feminino: '+fem,8,25);
+
+      let y = 28, x = 8;
+      doc.setFillColor(15,118,110); doc.rect(8,y,281,6,'F');
+      doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(7);
+      cols.forEach(c=>{ doc.text(c.t,x+1.5,y+4); x+=c.w; });
+      y += 6;
+
+      lista.slice(p*26,(p+1)*26).forEach((c,i)=>{
+        let visita = String(c.visita||'').toUpperCase().includes('SIM');
+                let vals = [String(p*26+i+1).padStart(3,'0'),c.nome||'',c.zap||'',c.sexo||'',c.idade||'',c.bairro||'',((c.endereco||'')+' '+(c.complemento||'')).trim(),
+String(c.definicao||'').toUpperCase(),String(c.cruzadaCulto||'').toUpperCase(),visita?'SIM':'NÃO'];
+        doc.setFont('helvetica','normal'); doc.setFontSize(7);
+        let linhas = vals.map((v,j)=>doc.splitTextToSize(String(v),cols[j].w-3));
+        let alt = Math.max(...linhas.map(l=>l.length))*3+2;
+        if(i%2) { doc.setFillColor(248,252,251); doc.rect(8,y,281,alt,'F'); }
+        x = 8;
+        vals.forEach((v,j)=>{
+          doc.setFont('helvetica',j===1?'bold':'normal');
+          if(j===9) doc.setTextColor(visita?22:153,visita?101:27,visita?52:27);
+          else doc.setTextColor(17,17,17);
+          doc.text(linhas[j],x+1.5,y+3.5);
+          x += cols[j].w;
+        });
+        doc.setDrawColor(220,230,227); doc.setLineWidth(0.2); doc.line(8,y+alt,289,y+alt);
+        y += alt;
+      });
+      doc.setFontSize(7); doc.setTextColor(136,136,136); doc.setFont('helvetica','normal');
+      doc.text('Dados salvos na base de Evangelismo',148.5,205,{align:'center'});
+    }
+    doc.save('relatorio-novos-convertidos.pdf');
+    document.getElementById('capaPDF')?.remove();
+  },3000);
+}
+
+function salvarPDF(){
+  if(typeof html2pdf==='undefined') return alert('❌ A biblioteca do PDF não carregou');
+  let tela = document.getElementById('relatorioTela');
+  tela.querySelectorAll('.rel-folha').forEach(folha=>{
+  folha.style.cssText += ';width:760px;max-width:760px;margin:0;background:#fff';
+  folha.querySelector('.rel-tabela').style.overflow = 'visible';
+  let tabela = folha.querySelector('table');
+  tabela.style.tableLayout = 'fixed';
+  tabela.style.width = '100%';
+    folha.querySelectorAll('td,th').forEach(c=>{ c.style.whiteSpace='normal'; c.style.wordBreak='break-word'; c.style.fontSize='7px'; c.style.padding='2px 3px'; c.style.lineHeight='1.2'; });
+  folha.querySelectorAll('.rel-pill').forEach(c=>{ c.style.fontSize='7px'; c.style.padding='1px 5px'; });
+  let top = folha.querySelector('.rel-top');
+  top.style.cssText = 'background:#fff;color:#111;padding:8px 10px;border-bottom:2px solid #0F766E';
+  top.querySelector('h1').style.cssText = 'font-size:13px;margin:2px 0';
+  top.querySelector('p').style.cssText = 'font-size:9px;margin:0;color:#555';
+  folha.querySelector('.rel-cards').style.cssText = 'display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px 10px';
+    folha.querySelectorAll('.rel-card').forEach(c=>{ c.style.padding='5px'; c.style.display='flex'; c.style.flexDirection='row-reverse'; c.style.justifyContent='center'; c.style.alignItems='center'; c.style.gap='4px'; });
+  folha.querySelectorAll('.rel-card b').forEach(c=>c.style.fontSize='11px');
+  folha.querySelectorAll('.rel-card span').forEach(c=>c.style.fontSize='8px');
+  folha.querySelector('.rel-rodape').style.cssText = 'font-size:7px;padding:4px;color:#888;text-align:center;background:#fff;border:none';
+  });
+  html2pdf().set({
+    margin:8,
+    filename:'relatorio-novos-convertidos.pdf',
+    image:{type:'jpeg',quality:0.98},
+    html2canvas:{scale:2,useCORS:true,scrollX:0,scrollY:0},
+    jsPDF:{unit:'mm',format:'a4',orientation:'landscape'},
+    pagebreak:{mode:['css','legacy']}
+  }).from(tela).save().then(()=>{
+    document.getElementById('capaPDF')?.remove();
+    [...document.body.children].forEach(el=>{ if(el!==tela) el.style.display = el.dataset.displayAntigo||''; });
+    tela.style.display='none';
+  }).catch(e=>alert('❌ Erro: '+e.message));
 }
 
   function filtrarTabela(texto){
@@ -379,6 +510,7 @@ function limparFormulario(){
   let usuarioSalvo3 = document.getElementById('usuario') ? document.getElementById('usuario').value : "";
   let quemSalvo3 = document.getElementById('quemLancou') ? document.getElementById('quemLancou').value : "";
   document.getElementById('form').reset();
+  restaurarCruzada();
   if(document.getElementById('usuario')) document.getElementById('usuario').value = usuarioSalvo3;
   if(document.getElementById('quemLancou')) document.getElementById('quemLancou').value = quemSalvo3;
   document.getElementById('ok').style.display='none';
@@ -400,7 +532,6 @@ function editarConvertido(id){
   let ehAdmin = String(c.quemLancou || "").replace(/\D/g,'') === "91986032155";
   if(document.getElementById('usuario')) document.getElementById('usuario').readOnly = !ehAdmin;
   if(document.getElementById('quemLancou')) document.getElementById('quemLancou').readOnly = !ehAdmin;
-
   document.getElementById('nome').value = c.nome || "";
   document.getElementById('zap').value = c.zap || "";
   document.getElementById('sexo').value = c.sexo || "";
@@ -412,6 +543,17 @@ function editarConvertido(id){
   document.getElementById('obs').value = c.obs || "";
   let r = document.querySelector(`input[name="visita"][value="${c.visita}"]`);
   if(r) r.checked = true;
+  document.querySelectorAll('input[name="definicao"]').forEach(x=>{
+    x.checked = String(c.definicao||'').toLowerCase() === x.value.toLowerCase();
+  });
+    let souAdmin = (localStorage.getItem(CHAVE_QUEM)||"").replace(/\D/g,'') === "91986032155";
+  if(souAdmin){
+    document.getElementById('cruzadaCulto').value = c.cruzadaCulto || "";
+    document.getElementById('cruzadaCulto').readOnly = false;
+  } else {
+    restaurarCruzada();
+    document.getElementById('cruzadaCulto').readOnly = true;
+  }
   let realizada = String(c.statusVisita||'').toUpperCase().includes('REALIZADA');
   document.querySelectorAll('input[name="statusVisita"]').forEach(x=>{
     x.disabled = false;
@@ -487,7 +629,7 @@ if(campoZap){
   campoZap.addEventListener('blur', ()=>{
     let digitos = campoZap.value.replace(/\D/g,'');
     if(digitos.length && digitos.length !== 11){
-      mostrarPopup('<b style="color:#DC2626">WhatsApp está incompleto.</b>\nPerdão Crente!\nEsse contato é <b style="color:#DC2626">MUITO IMPORTANTE</b> pra nós.\nPor gentileza, digite os <b style="color:#DC2626">11 números sequencialmente</b>\nassim 91986032155');
+      mostrarPopup('<b style="color:#DC2626">WhatsApp está incompleto.</b>\nEsse contato é <b style="color:#DC2626">MUITO IMPORTANTE</b> pra nós.\nPor gentileza, digite os <b style="color:#DC2626">11 números sequencialmente</b>\nassim 91986032155');
       let btnOk = document.querySelector('#popupMsg button');
       if(btnOk){
         btnOk.onclick = ()=>{
@@ -522,4 +664,47 @@ document.querySelectorAll('input[name="statusVisita"]').forEach(r=>{
     document.getElementById('camposResponsavel').style.display =
       document.querySelector('input[name="statusVisita"]:checked')?.value === 'REALIZADA' ? 'flex' : 'none';
   });
+});
+
+// SE JÁ TEM USUARIO SALVO, PULA A ABA USUARIO
+if(localStorage.getItem(CHAVE_USUARIO) && localStorage.getItem(CHAVE_QUEM)){
+  trocarAba(1);
+} else {
+  trocarAba(0);
+}
+
+let listaCruzadasGlobal = [];
+async function carregarCruzadas(){
+  try{
+    let r = await fetch(URL + "?acao=listarCruzadas");
+    let d = await r.json();
+    listaCruzadasGlobal = (d.lista||[]).map(v=>String(v).toUpperCase());
+  }catch(e){
+    listaCruzadasGlobal = [];
+  }
+}
+carregarCruzadas();
+function filtrarCruzada(texto){
+  let box = document.getElementById('sugestoesCruzada');
+  if(!box) return;
+  let t = (texto||"").toUpperCase().trim();
+  if(t.length < 1){ box.style.display='none'; return; }
+  let achados = listaCruzadasGlobal.filter(v => v.includes(t));
+  if(!achados.length){ box.style.display='none'; return; }
+  box.innerHTML = achados.map(v => `<div onclick="selecionarCruzada('${v}')">${v}</div>`).join('');
+  box.style.display='block';
+}
+
+
+function selecionarCruzada(v){
+  document.getElementById('cruzadaCulto').value = v;
+  document.getElementById('sugestoesCruzada').style.display='none';
+  salvarCruzada();
+}
+
+document.addEventListener('click', e=>{
+    if(!e.target.closest('.wrap-cruzada')){
+    let box = document.getElementById('sugestoesCruzada');
+    if(box) box.style.display='none';
+  }
 });

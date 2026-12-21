@@ -25,6 +25,7 @@ function restaurarCruzada(){
 }
 let zapOriginal = "";
 let idOriginal = "";
+let origemOriginal = "Dados";
 
 function getPendentes(){ try{ return JSON.parse(localStorage.getItem(CHAVE_PENDENTES)||'[]'); }catch(e){ return []; } }
 function setPendentes(l){ localStorage.setItem(CHAVE_PENDENTES, JSON.stringify(l)); atualizarAvisoOffline(); }
@@ -141,6 +142,7 @@ window.campoFocoPopup = 'obs';
   let dados = {
     zapOriginal: zapOriginal,
     idOriginal: idOriginal,
+    origem: origemOriginal,
     usuario: document.getElementById('usuario') ? document.getElementById('usuario').value.trim() : "",
     quemLancou: document.getElementById('quemLancou') ? document.getElementById('quemLancou').value.trim() : "",
     nome: document.getElementById('nome').value.trim(),
@@ -279,9 +281,13 @@ function proximaAba(){
 
 let dadosPesquisa = [];
 async function carregarPesquisa(){
+  let guias = [];
+  if(document.getElementById('chkDados')?.checked) guias.push('Dados');
+  if(document.getElementById('chkVisita')?.checked) guias.push('Visita');
+  if(!guias.length){ mostrarPopup('Marca pelo menos uma guia: Dados ou Visita.'); return; }
   document.getElementById('tabelaPesquisa').innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px">⏳ Carregando...</td></tr>';
   try{
-    let r = await fetch(URL + "?acao=listarConvertidos");
+    let r = await fetch(URL + "?acao=listarConvertidos&guias=" + guias.join(','));
     let d = await r.json();
     dadosPesquisa = d.lista || [];
     desenharTabela(dadosPesquisa);
@@ -507,15 +513,26 @@ if(radioVisita){
 
 function limparFormulario(){
   zapOriginal = "";
+  idOriginal = "";
+  origemOriginal = "Dados";
   let usuarioSalvo3 = document.getElementById('usuario') ? document.getElementById('usuario').value : "";
   let quemSalvo3 = document.getElementById('quemLancou') ? document.getElementById('quemLancou').value : "";
-  document.getElementById('form').reset();
+  document.querySelectorAll('input, textarea, select').forEach(el=>{
+    if(el.id === 'chkDados' || el.id === 'chkVisita' || el.id === 'chkTodos') return;
+    if(el.type === 'radio' || el.type === 'checkbox') el.checked = false;
+    else el.value = "";
+    el.readOnly = false;
+  });
   restaurarCruzada();
   if(document.getElementById('usuario')) document.getElementById('usuario').value = usuarioSalvo3;
   if(document.getElementById('quemLancou')) document.getElementById('quemLancou').value = quemSalvo3;
-  document.getElementById('ok').style.display='none';
+  bloquearStatus();
+  let camposResp = document.getElementById('camposResponsavel');
+  if(camposResp) camposResp.style.display = 'none';
+  let ok = document.getElementById('ok');
+  if(ok) ok.style.display = 'none';
   let box = document.getElementById('sugestoesBairro');
-  if(box) box.style.display='none';
+  if(box) box.style.display = 'none';
   atualizar();
   trocarAba(1);
   setTimeout(()=>{ document.getElementById('nome').focus(); }, 200);
@@ -526,6 +543,7 @@ function editarConvertido(id){
   if(!c) return;
   zapOriginal = c.zap;
   idOriginal = c.id;
+  origemOriginal = c.origem || "Dados";
   // MOSTRA QUEM FEZ O CADASTRO
   if(document.getElementById('usuario')) document.getElementById('usuario').value = c.usuario || "";
   if(document.getElementById('quemLancou')) document.getElementById('quemLancou').value = c.quemLancou || "";
@@ -555,9 +573,10 @@ function editarConvertido(id){
     document.getElementById('cruzadaCulto').readOnly = true;
   }
   let realizada = String(c.statusVisita||'').toUpperCase().includes('REALIZADA');
+  let statusAtual = String(c.statusVisita||'PENDENTE').toUpperCase().replace('VISITA ','');
   document.querySelectorAll('input[name="statusVisita"]').forEach(x=>{
     x.disabled = false;
-    x.checked = realizada ? x.value==='REALIZADA' : x.value==='PENDENTE';
+    x.checked = x.value === statusAtual;
   });
   document.getElementById('respVisita').value = c.respVisita || "";
   document.getElementById('zapRespVisita').value = c.zapRespVisita || "";
@@ -722,7 +741,7 @@ function abrirBairros(){
   let bairros = [...new Set(dadosPesquisa.map(c=>String(c.bairro||"").trim().toUpperCase()).filter(Boolean))].sort();
   document.getElementById('listaBairrosPopup').innerHTML = bairros.length
     ? bairros.map(b=>`<div onclick="escolherBairro('${b}')" style="padding:12px;border-bottom:1px solid #E5E7EB;font-weight:700;cursor:pointer">${b}</div>`).join('')
-    : '<div style="padding:12px">Nenhum bairro. Clica em Atualizar primeiro.</div>';
+    : '<div style="padding:12px">Não foi localizado o bairro.<br>Clica em Atualizar primeiro.</div>';
   document.getElementById('popupBairros').style.display = 'flex';
 }
 function escolherBairro(b){
@@ -743,9 +762,24 @@ function enviarZap(){
     texto += '\nNome:  *' + td[2].innerText.trim() + '*';
     texto += '\nContato: *' + td[3].innerText.trim() + '*';
     texto += '\nEndereço: *' + td[7].innerText.trim() + ' - ' + td[8].innerText.trim() + '*';
-    texto += '\nVisita: *' + visita + '*';
+    texto += '\nPedido de Visita: *' + visita + '*';
     texto += '\n---------------------------------------';
   });
   if(!qtd){ alert('Nenhum cadastro na tabela pra enviar.'); return; }
   window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
-}s
+}
+
+let chkD = document.getElementById('chkDados');
+let chkV = document.getElementById('chkVisita');
+if(chkD && chkV){
+  chkD.addEventListener('change', ()=>{
+    chkD.checked = true;
+    chkV.checked = false;
+    carregarPesquisa();
+  });
+  chkV.addEventListener('change', ()=>{
+    chkV.checked = true;
+    chkD.checked = false;
+    carregarPesquisa();
+  });
+}

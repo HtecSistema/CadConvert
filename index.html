@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="style.css">
 <script>
 if(!location.search.includes('v=')){
-  location.replace(location.pathname + '?v=11');
+  location.replace(location.pathname + '?v=12');
 }
 </script>
 </head>
@@ -147,6 +147,7 @@ if(!location.search.includes('v=')){
 <div class="opt" id="optStatus">
   <label><input type="radio" name="statusVisita" value="REALIZADA" disabled> Visita Realizada</label>
   <label><input type="radio" name="statusVisita" value="PENDENTE" checked disabled> Pendente</label>
+  <label><input type="radio" name="statusVisita" value="NAO LOCALIZADO" disabled> Não Localizado</label>
 </div>
 
 <div id="camposResponsavel" style="display:none;gap:12px">
@@ -162,17 +163,15 @@ if(!location.search.includes('v=')){
 
 <label>6 - Observações / Pedido de oração <span>*</span></label>
 
-<textarea id="obs" placeholder="Acrescentar qualquer observação ou algum pedido de oração?" required></textarea>
+<textarea id="obs" placeholder="Acrescentar observação ou pedido de oração" required></textarea>
 </div>
 
 <div class="card step" id="step4">
-  <p class="sub">Pesquisa por nome, bairro, zap ou visita. A tabela atualiza na hora.</p>
-
 <div class="pesquisa-linha">
-  <div class="pesquisa-wrap">
-    <span>🔍</span>
-    <input id="pesquisaConvertido" placeholder="1 - Pesquisar... nome, bairro, zap, visita..." oninput="filtrarTabela(this.value)">
-  </div>
+<div style="display:flex;gap:16px;margin:8px 0;font-weight:700;align-items:center">
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="chk-guia" id="chkDados" checked onchange="marcarGuia('Dados')"> Lançado</label>
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="chk-guia" id="chkVisita" onchange="marcarGuia('Visita')"> Visita</label>
+</div>
   <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px">
 <button type="button" class="btn-atualizar" style="font-size:10px;padding:9px 2px;white-space:nowrap" onclick="carregarPesquisa()">↻ Atualizar</button>
     <button type="button" onclick="abrirBairros()" style="border:none;background:#0F766E;color:#fff;border-radius:8px;padding:9px 2px;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap">🏠 Bairros</button>
@@ -183,8 +182,10 @@ if(!location.search.includes('v=')){
   </div>
 </div>
 
-<div id="totalPesquisa" class="total-pesquisa">Carregando...</div>
-
+  <div class="pesquisa-wrap">
+    <span>🔍</span>
+    <input id="pesquisaConvertido" placeholder="1 - Pesquisar... nome, bairro, zap, visita..." oninput="filtrarTabela(this.value)">
+  </div>
 
 <div class="tabela-scroll">
   <table class="listview">
@@ -205,6 +206,8 @@ if(!location.search.includes('v=')){
     </tbody>
   </table>
 </div>
+
+<div id="totalPesquisa" class="total-pesquisa">Carregando...</div>
   <p class="hint">👈 Arrasta a tabela pro lado pra ver todas as colunas. Nome trava na esquerda, Visita trava na direita.</p>
 </div>
 
@@ -217,9 +220,10 @@ if(!location.search.includes('v=')){
 </form>
   <div class="barra-fixa">
         <button type="submit" form="form" class="btn" style="margin:0;flex:1">✅ SALVAR</button>
-        <button type="button" class="btn-limpar" style="flex:1;margin:0" onclick="var u=document.getElementById('usuario').value; var q=document.getElementById('quemLancou').value; document.getElementById('form').reset(); document.getElementById('usuario').value=u; document.getElementById('quemLancou').value=q; trocarAba(1); window.scrollTo(0,0); setTimeout(()=>document.getElementById('nome').focus(),150)">🧹 LIMPAR</button>
+        <button type="button" class="btn-limpar" style="flex:1;margin:0" onclick="limparFormulario()">🧹 LIMPAR</button>
   </div>
 </div>
+
 
 <div id="popupMsg" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:20px">
   <div style="background:#fff;border-radius:12px;padding:24px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.30)">
@@ -242,14 +246,13 @@ if(!location.search.includes('v=')){
 
 <div id="popupBairros" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10001;align-items:center;justify-content:center;padding:20px">
   <div style="background:#fff;border-radius:12px;padding:20px;max-width:360px;width:100%;max-height:80vh;display:flex;flex-direction:column">
-    <div style="font-size:16px;font-weight:800;color:#0F766E;margin-bottom:12px">🏠 Bairros cadastrados</div>
+    <div style="font-size:12px;font-weight:800;color:#DC2626;margin-bottom:12px">🏠 Clique no Bairro da sua congregação</div>
     <div id="listaBairrosPopup" style="overflow-y:auto"></div>
     <button type="button" onclick="document.getElementById('popupBairros').style.display='none'" style="margin-top:16px;background:#E5E7EB;color:#111;border:none;padding:13px;border-radius:8px;font-weight:800;cursor:pointer">Fechar</button>
   </div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="script.js?v=pdf1"></script>
-<script src="script.js?v=11"></script>
+<script  src="script.js?v=12"></script>
 </body>
 </html>

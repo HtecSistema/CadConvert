@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="style.css">
 <script>
 if(!location.search.includes('v=')){
-  location.replace(location.pathname + '?v=12');
+  location.replace(location.pathname + '?v=13');
 }
 </script>
 </head>
@@ -44,6 +44,8 @@ if(!location.search.includes('v=')){
   </div>
 
   <form id="form" onsubmit="enviar(event)" novalidate>
+
+<div id="nomeEditando" style="display:none;background:#ECFDF5;border:1px solid #0F766E;color:#0F766E;font-weight:800;padding:10px 14px;border-radius:12px;margin:10px 0;text-align:center"></div>
 
 <div class="card step ativo" id="step0">
   <div style="display:flex;gap:12px">
@@ -171,6 +173,7 @@ if(!location.search.includes('v=')){
 <div style="display:flex;gap:16px;margin:8px 0;font-weight:700;align-items:center">
   <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="chk-guia" id="chkDados" checked onchange="marcarGuia('Dados')"> Lançado</label>
   <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="chk-guia" id="chkVisita" onchange="marcarGuia('Visita')"> Visita</label>
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="chk-guia" id="chkExcluido" onchange="marcarGuia('Excluido')"> Excluido</label>
 </div>
   <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px">
 <button type="button" class="btn-atualizar" style="font-size:10px;padding:9px 2px;white-space:nowrap" onclick="carregarPesquisa()">↻ Atualizar</button>
@@ -252,7 +255,19 @@ if(!location.search.includes('v=')){
   </div>
 </div>
 
+<div id="popupSenhaAdm" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:10002;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:12px;padding:24px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.30)">
+    <div style="font-size:16px;font-weight:800;color:#DC2626;margin-bottom:12px">🔒 Senha do Administrador</div>
+    <input type="password" id="senhaAdm" placeholder="Digite a senha do adm" autocomplete="off" style="text-align:center">
+    <div id="erroSenhaAdm" style="display:none;color:#DC2626;font-weight:700;font-size:13px;margin-top:10px">Senha incorreta</div>
+    <div style="display:flex;gap:10px;margin-top:20px">
+      <button type="button" onclick="fecharSenhaAdm(false)" style="flex:1;background:#E5E7EB;color:#111;border:none;padding:13px;border-radius:8px;font-weight:800;cursor:pointer">Cancelar</button>
+      <button type="button" id="btnConfirmarSenhaAdm" onclick="confirmarSenhaAdm()" style="flex:1;background:#DC2626;color:#fff;border:none;padding:13px;border-radius:8px;font-weight:800;cursor:pointer">Confirmar</button>
+    </div>
+  </div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script  src="script.js?v=12"></script>
+<script  src="script.js?v=13"></script>
 </body>
 </html>

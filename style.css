@@ -90,6 +90,9 @@ input:focus,textarea:focus,select:focus{border-color:#14B8A6;background:#fff;box
 .listview th input[type="checkbox"]:checked:after{color:#0F766E}
 .listview tr.marcado input[type="checkbox"]{background:#000 !important;border-color:#000 !important}
 .listview tr.marcado input[type="checkbox"]:after{content:"✓";color:#fff;font-size:11px;font-weight:900;line-height:1}
+.listview .fix-esq{position:sticky;left:54px;z-index:3;background:#0F766E;min-width:220px}
+.listview thead .fix-esq{top:0;z-index:20;background:#0F766E}
+.listview thead .fix-dir{top:0;z-index:20;background:#0F766E}
 
 /* SUGESTÕES BAIRRO */
 .wrap-bairro{position:relative}
@@ -115,8 +118,14 @@ input:focus,textarea:focus,select:focus{border-color:#14B8A6;background:#fff;box
 #sugestoesCruzada div{padding:10px 12px;cursor:pointer;font-weight:700}
 #sugestoesCruzada div:hover{background:#E9F5F0}
 .wrap-cruzada{position:relative}
+
+
 .fix-esq{
   position: static !important;
   left: auto !important;
   box-shadow: none !important;
 }
+
+.listview tbody .fix-esq{position:static !important;left:auto !important}
+.listview thead .fix-esq{position:sticky !important;top:0 !important;left:auto !important;z-index:30 !important;background:#0F766E !important}
+.listview thead .fix-dir{position:sticky !important;top:0 !important;right:0 !important;z-index:30 !important;background:#0F766E !important}

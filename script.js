@@ -1,10 +1,58 @@
 const URL = 'https://script.google.com/macros/s/AKfycbxLZb5umm6UaizCRuGgK6nvzu1ev0FXbYC5L3TsOloj2zlewVzxyEQn7ywqy0K5D_m9WQ/exec'
+const URL_ADM = 'https://script.google.com/macros/s/AKfycbweQ8EySEhqCUupCj9E7ofKFFzlwecjdeQUbw-avorTsLVmXaqcTvBdN-VJiNOhbyOw/exec';
+
 const ZAP_EQUIPE = "5591999999999";
 const CHAVE_PENDENTES = 'convertidos_pendentes';
 const CHAVE_QUEM = 'quem_lancou_salvo';
 const CHAVE_USUARIO = 'usuario_salvo';
 const CHAVE_CRUZADA = 'cruzada_salva';
 const CHAVE_CRUZADA_DATA = 'cruzada_data';
+
+let admValidado = false;
+let senhaAdmDigitada = "";
+let nomeAdm = "";
+let resolverSenhaAdm = null;
+
+function pedirSenhaAdm(){
+  return new Promise(resolve=>{
+    resolverSenhaAdm = resolve;
+    document.getElementById('senhaAdm').value = "";
+    document.getElementById('erroSenhaAdm').style.display = 'none';
+    document.getElementById('popupSenhaAdm').style.display = 'flex';
+    setTimeout(()=>document.getElementById('senhaAdm').focus(), 100);
+  });
+}
+
+function fecharSenhaAdm(resposta){
+  document.getElementById('popupSenhaAdm').style.display = 'none';
+  if(resolverSenhaAdm) resolverSenhaAdm(resposta);
+}
+async function confirmarSenhaAdm(){
+  let senha = document.getElementById('senhaAdm').value.trim();
+  if(!senha) return;
+  let btn = document.getElementById('btnConfirmarSenhaAdm');
+  btn.innerText = '⏳ Conferindo...'; btn.disabled = true;
+  try{
+    let r = await fetch(URL_ADM + "?acao=validarSenhaAdm&senha=" + encodeURIComponent(senha));
+    let d = await r.json();
+    if(d.ok){
+      senhaAdmDigitada = senha;
+      admValidado = true;
+      nomeAdm = d.nome || "";
+      btn.innerText = 'Confirmar'; btn.disabled = false;
+      fecharSenhaAdm(true);
+      return;
+    }
+  }catch(e){}
+  btn.innerText = 'Confirmar'; btn.disabled = false;
+  document.getElementById('erroSenhaAdm').style.display = 'block';
+  document.getElementById('senhaAdm').value = "";
+  document.getElementById('senhaAdm').focus();
+}
+document.getElementById('senhaAdm').addEventListener('keydown', e=>{
+  if(e.key === 'Enter'){ e.preventDefault(); confirmarSenhaAdm(); }
+});
+
 function hojeStr(){ return new Date().toLocaleDateString('pt-BR'); }
 function salvarCruzada(){
   let el = document.getElementById('cruzadaCulto');
@@ -187,7 +235,17 @@ window.campoFocoPopup = 'obs';
     atualizar();
     return;
   }
-
+  // VISITA REALIZADA: TIRA DA LISTA DA TABELA NA HORA
+  if(dados.statusVisita === 'REALIZADA' && idOriginal && origemOriginal === 'Dados'){
+    dadosPesquisa = dadosPesquisa.filter(c =>
+      !(String(c.id) === String(idOriginal) && (c.origem || 'Dados') === 'Dados')
+    );
+    let termo = document.getElementById('pesquisaConvertido')?.value || "";
+    if(termo.trim()) filtrarTabela(termo);
+    else desenharTabela(dadosPesquisa);
+  }
+  idOriginal = "";
+  origemOriginal = "Dados";
   document.getElementById('ok').innerHTML = 'Cadastro salvo com sucesso';
   document.getElementById('ok').style.display='block';
   document.getElementById('ok').scrollIntoView({behavior:'smooth'});
@@ -280,10 +338,12 @@ function proximaAba(){
 }
 
 let dadosPesquisa = [];
+
 async function carregarPesquisa(){
   let guias = [];
   if(document.getElementById('chkDados')?.checked) guias.push('Dados');
   if(document.getElementById('chkVisita')?.checked) guias.push('Visita');
+  if(document.getElementById('chkExcluido')?.checked) guias.push('Excluido');
   if(!guias.length){ mostrarPopup('Marca pelo menos uma guia: Dados ou Visita.'); return; }
   document.getElementById('tabelaPesquisa').innerHTML = '<tr><td colspan="8" style="text-align:center;padding:20px">⏳ Carregando...</td></tr>';
   try{
@@ -306,7 +366,7 @@ function desenharTabela(lista){
     let visita = String(c.visita||'').toUpperCase();
     let pill = visita.includes('SIM') ? '<span class="pill-visita pill-sim">✅ SIM</span>' : '<span class="pill-visita pill-nao">🙏 NÃO</span>';
     return `<tr>
-      <td class="col-check"><input type="checkbox" class="chk-item" value="${c.id||''}" onclick="event.stopPropagation();this.closest('tr').classList.toggle('marcado',this.checked)"></td>
+            <td class="col-check"><input type="checkbox" class="chk-item" value="${c.id||''}" data-origem="${c.origem||'Dados'}" onclick="event.stopPropagation();this.closest('tr').classList.toggle('marcado',this.checked)"></td>
       <td class="col-num">${i+1}</td>
             <td class="fix-esq" onclick="editarConvertido('${c.id}')" style="cursor:pointer">${c.nome||''}</td>
       <td class="col-zap"> ${c.zap||''}</td>
@@ -515,6 +575,8 @@ function limparFormulario(){
   zapOriginal = "";
   idOriginal = "";
   origemOriginal = "Dados";
+  let ne2 = document.getElementById('nomeEditando');
+  if(ne2){ ne2.innerText = ""; ne2.style.display = 'none'; }
   let usuarioSalvo3 = document.getElementById('usuario') ? document.getElementById('usuario').value : "";
   let quemSalvo3 = document.getElementById('quemLancou') ? document.getElementById('quemLancou').value : "";
   document.querySelectorAll('input, textarea, select').forEach(el=>{
@@ -544,12 +606,13 @@ function editarConvertido(id){
   zapOriginal = c.zap;
   idOriginal = c.id;
   origemOriginal = c.origem || "Dados";
+  let ne = document.getElementById('nomeEditando');
+  if(ne){ ne.innerText = '✏️ Editando: ' + (c.nome || ''); ne.style.display = 'block'; }
   // MOSTRA QUEM FEZ O CADASTRO
   if(document.getElementById('usuario')) document.getElementById('usuario').value = c.usuario || "";
   if(document.getElementById('quemLancou')) document.getElementById('quemLancou').value = c.quemLancou || "";
-  let ehAdmin = String(c.quemLancou || "").replace(/\D/g,'') === "91986032155";
-  if(document.getElementById('usuario')) document.getElementById('usuario').readOnly = !ehAdmin;
-  if(document.getElementById('quemLancou')) document.getElementById('quemLancou').readOnly = !ehAdmin;
+  if(document.getElementById('usuario')) document.getElementById('usuario').readOnly = false;
+  if(document.getElementById('quemLancou')) document.getElementById('quemLancou').readOnly = false;
   document.getElementById('nome').value = c.nome || "";
   document.getElementById('zap').value = c.zap || "";
   document.getElementById('sexo').value = c.sexo || "";
@@ -564,14 +627,8 @@ function editarConvertido(id){
   document.querySelectorAll('input[name="definicao"]').forEach(x=>{
     x.checked = String(c.definicao||'').toLowerCase() === x.value.toLowerCase();
   });
-    let souAdmin = (localStorage.getItem(CHAVE_QUEM)||"").replace(/\D/g,'') === "91986032155";
-  if(souAdmin){
-    document.getElementById('cruzadaCulto').value = c.cruzadaCulto || "";
-    document.getElementById('cruzadaCulto').readOnly = false;
-  } else {
-    restaurarCruzada();
-    document.getElementById('cruzadaCulto').readOnly = true;
-  }
+  document.getElementById('cruzadaCulto').value = c.cruzadaCulto || "";
+  document.getElementById('cruzadaCulto').readOnly = false;
   let realizada = String(c.statusVisita||'').toUpperCase().includes('REALIZADA');
   let statusAtual = String(c.statusVisita||'PENDENTE').toUpperCase().replace('VISITA ','');
   document.querySelectorAll('input[name="statusVisita"]').forEach(x=>{
@@ -592,15 +649,15 @@ function editarConvertido(id){
   window.scrollTo({top:0, behavior:'smooth'});
 }
 
-// EXCLUIR - SÓ SE O CONTATO FOR (91) 98603-2155
-const ZAP_ADMIN = "91986032155";
-
+// EXCLUIR - SÓ COM SENHA DO ADM
 function verificarPermissaoExcluir(){
-  let campo = document.getElementById('quemLancou');
   let btn = document.getElementById('btnExcluir');
-  if(!campo || !btn) return;
-  let numero = campo.value.replace(/\D/g,'');
-  btn.style.display = (numero === ZAP_ADMIN) ? 'block' : 'none';
+  if(!btn) return;
+  btn.style.display = 'block';
+    let emVisita = document.getElementById('chkVisita')?.checked || document.getElementById('chkExcluido')?.checked;
+  btn.disabled = !!emVisita;
+  btn.style.opacity = emVisita ? '0.4' : '1';
+  btn.style.pointerEvents = emVisita ? 'none' : 'auto';
 }
 
 // escuta quando digitar o contato e já confere ao abrir
@@ -619,28 +676,48 @@ function perguntarExcluir(texto){
     document.getElementById('popupConfirmar').style.display = 'flex';
   });
 }
+
 function fecharConfirmar(resposta){
   document.getElementById('popupConfirmar').style.display = 'none';
   if(resolverConfirmar) resolverConfirmar(resposta);
 }
 
 async function excluirSelecionados(){
-  let numero = document.getElementById('quemLancou').value.replace(/\D/g,'');
-  if(numero !== ZAP_ADMIN) return mostrarPopup("⛔ Só o administrador pode excluir.");
-  let marcados = [...document.querySelectorAll('.chk-item:checked')].map(c=>c.value).filter(Boolean);
+  if(document.getElementById('chkVisita')?.checked) return mostrarPopup("Na lista de Visita não exclui. Volta pra Lançado pra excluir.");
+  let marcados = [...document.querySelectorAll('.chk-item:checked')]
+    .map(c=>({id:String(c.value), origem:c.dataset.origem || "Dados"}))
+    .filter(c=>c.id);
   if(!marcados.length) return mostrarPopup("Marca o quadradinho de quem tu quer excluir primeiro.");
+  if(!await pedirSenhaAdm()) return;
   if(!await perguntarExcluir("Quer mesmo excluir o item?")) return;
 
-  // TIRA DA LISTA NA HORA
-  dadosPesquisa = dadosPesquisa.filter(c => !marcados.includes(String(c.id)));
-  desenharTabela(dadosPesquisa);
+  let ehMarcado = c => marcados.some(m => m.id === String(c.id) && m.origem === (c.origem || "Dados"));
+  let itens = dadosPesquisa.filter(ehMarcado);
 
-  // EXCLUI NA PLANILHA POR TRÁS, TODOS JUNTOS
-  await Promise.all(marcados.map(zap=>{
-    let q = new URLSearchParams({acao:"excluirConvertido", id:zap, quemLancou:document.getElementById('quemLancou').value});
-    return fetch(URL + "?" + q.toString()).catch(()=>{});
+  // TIRA DA TABELA NA HORA
+  dadosPesquisa = dadosPesquisa.filter(c => !ehMarcado(c));
+  let termo = document.getElementById('pesquisaConvertido')?.value || "";
+  if(termo.trim()) filtrarTabela(termo);
+  else desenharTabela(dadosPesquisa);
+
+  let falhou = false;
+  await Promise.all(itens.map(async c=>{
+    let q = new URLSearchParams({acao:"excluirConvertido", id:c.id, origem:c.origem || "Dados", senhaAdm:senhaAdmDigitada});
+    try{
+      let r = await fetch(URL + "?" + q.toString());
+      let d = await r.json();
+      if(!d.ok || !d.apagados) falhou = true;
+    }catch(e){ falhou = true; }
   }));
+  senhaAdmDigitada = "";
+  admValidado = false;
+
+  if(falhou){
+    mostrarPopup("⚠️ Não excluiu na planilha. Confere e tenta de novo.");
+    carregarPesquisa();
+  }
 }
+
 
 // RECLAMA NA HORA QUE SAI DO WHATSAPP ERRADO
 let campoZap = document.getElementById('zap');
@@ -771,15 +848,11 @@ function enviarZap(){
 
 let chkD = document.getElementById('chkDados');
 let chkV = document.getElementById('chkVisita');
-if(chkD && chkV){
-  chkD.addEventListener('change', ()=>{
-    chkD.checked = true;
-    chkV.checked = false;
-    carregarPesquisa();
-  });
-  chkV.addEventListener('change', ()=>{
-    chkV.checked = true;
-    chkD.checked = false;
-    carregarPesquisa();
-  });
+let chkE = document.getElementById('chkExcluido');
+function marcarGuia(guia){
+  if(chkD) chkD.checked = guia === 'Dados';
+  if(chkV) chkV.checked = guia === 'Visita';
+  if(chkE) chkE.checked = guia === 'Excluido';
+  verificarPermissaoExcluir();
+  carregarPesquisa();
 }

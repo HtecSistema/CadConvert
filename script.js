@@ -730,3 +730,22 @@ function escolherBairro(b){
   document.getElementById('pesquisaConvertido').value = b;
   filtrarTabela(b);
 }
+
+function enviarZap(){
+  var linhas = document.querySelectorAll('#tabelaPesquisa tr');
+  var texto = 'Listagem Conversão\nAcesse o link para Visitas\nhttps://htecsistema.github.io/CadConvert/\n---------------------------------------';
+  var qtd = 0;
+  linhas.forEach(function(tr){
+    var td = tr.querySelectorAll('td');
+    if(td.length < 10) return;
+    qtd++;
+    var visita = td[9].innerText.replace(/[^\p{L}\s]/gu,'').trim();
+    texto += '\nNome:  *' + td[2].innerText.trim() + '*';
+    texto += '\nContato: *' + td[3].innerText.trim() + '*';
+    texto += '\nEndereço: *' + td[7].innerText.trim() + ' - ' + td[8].innerText.trim() + '*';
+    texto += '\nVisita: *' + visita + '*';
+    texto += '\n---------------------------------------';
+  });
+  if(!qtd){ alert('Nenhum cadastro na tabela pra enviar.'); return; }
+  window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+}s

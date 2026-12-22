@@ -277,3 +277,108 @@ button[onclick*="excluir" i]{
   margin-top:0 !important;
   max-width:100% !important;
 }
+
+/* ===== 1 FIXO EM CIMA / 2 FIXO EMBAIXO / MEIO ROLA ===== */
+html,body{height:100%;overflow:hidden}
+body{padding:0 !important}
+.wrap{
+  height:100vh;
+  height:100dvh;
+  display:flex;
+  flex-direction:column;
+  padding:10px 10px calc(10px + env(safe-area-inset-bottom)) !important;
+}
+#avisoOffline,.top,.abas{flex-shrink:0}
+#form{
+  flex:1;
+  min-height:0;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  padding-bottom:14px;
+}
+.barra-fixa{
+  position:static !important;
+  flex-shrink:0;
+  flex-direction:column !important;
+  margin-top:10px;
+}
+.barra-fixa .nav-abas{margin-top:0;width:100%}
+.barra-fixa .linha-botoes{display:flex;gap:10px;width:100%}
+
+/* ===== ABAS - MOSTRAR DADOS PESSOAIS COMPLETO ===== */
+.abas{
+  grid-template-columns:.9fr 1.5fr .8fr 1fr !important;
+}
+.aba-btn{
+  font-size:11px !important;
+  white-space:normal !important;
+  overflow:visible !important;
+  text-overflow:clip !important;
+  line-height:1.15 !important;
+  padding:8px 2px !important;
+}
+
+/* ===== PESQUISA OCUPA A TELA TODA ===== */
+body:has(#step4.ativo) .barra-fixa{
+  display:none !important;
+}
+body:has(#step4.ativo) .wrap{
+  height:100dvh !important;
+  display:flex !important;
+  flex-direction:column !important;
+  padding-bottom:12px !important;
+  box-sizing:border-box !important;
+}
+body:has(#step4.ativo) #form{
+  flex:1 !important;
+  min-height:0 !important;
+  display:flex !important;
+  flex-direction:column !important;
+}
+body:has(#step4.ativo) #step4{
+  flex:1 !important;
+  min-height:0 !important;
+  display:flex !important;
+  flex-direction:column !important;
+}
+body:has(#step4.ativo) .tabela-scroll{
+  flex:1 !important;
+  min-height:0 !important;
+  overflow:auto !important;
+}
+
+/* ===== PESQUISA - TRAVA O QUE NAO ESTICA ===== */
+body:has(#step4.ativo) .pesquisa-linha,
+body:has(#step4.ativo) .pesquisa-wrap,
+body:has(#step4.ativo) #totalPesquisa,
+body:has(#step4.ativo) #step4 .hint{
+  flex:0 0 auto !important;
+}
+body:has(#step4.ativo) .pesquisa-wrap input{
+  height:auto !important;
+}
+
+/* ===== PESQUISA - SOLTA A ALTURA DA TABELA ===== */
+body:has(#step4.ativo) .tabela-scroll{
+  max-height:none !important;
+  height:auto !important;
+}
+/* ===== HOVER AMARELO TAMBEM NO NOME TRAVADO ===== */
+.listview tbody tr:hover td,
+.listview tbody tr:hover td.fix-esq,
+.listview tbody tr:hover td.fix-dir{
+  background:#FEF9C3 !important;
+}
+
+/* ===== ABAS TODAS DO MESMO TAMANHO ===== */
+.abas{
+  grid-template-columns:repeat(4,1fr) !important;
+}
+.aba-btn{
+  font-size:10.5px !important;
+  white-space:nowrap !important;
+  overflow:visible !important;
+  text-overflow:clip !important;
+  padding:9px 1px !important;
+  letter-spacing:-.3px !important;
+}

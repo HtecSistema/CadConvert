@@ -19,7 +19,7 @@
 <link rel="stylesheet" href="style.css">
 <script>
 if(!location.search.includes('v=')){
-  location.replace(location.pathname + '?v=13');
+  location.replace(location.pathname + '?v=14');
 }
 </script>
 </head>
@@ -38,8 +38,7 @@ if(!location.search.includes('v=')){
   <div class="abas">
 <button type="button" class="aba-btn ativo" id="btnAba0" onclick="trocarAba(0); setTimeout(()=>document.getElementById('usuario').focus(),150)">✍️ Usuario</button>
 <button type="button" class="aba-btn " id="btnAba1" onclick="trocarAba(1); document.getElementById('btnProx').style.display='block'; setTimeout(()=>document.getElementById('nome').focus(),150)">👤 Dados Pessoais</button>
-<button type="button" class="aba-btn" id="btnAba2" onclick="trocarAba(2); document.getElementById('btnProx').style.display='block'; setTimeout(()=>document.getElementById('endereco').focus(),150)">🏠 Endereço</button>
-<button type="button" class="aba-btn" id="btnAba3" onclick="document.querySelectorAll('.step').forEach(s=>s.classList.remove('ativo'));document.getElementById('step3').classList.add('ativo');document.querySelectorAll('.aba-btn').forEach(b=>b.classList.remove('ativo'));document.getElementById('btnAba3').classList.add('ativo');document.getElementById('btnProx').style.display='none';document.getElementById('btnVoltar').style.display='block';document.getElementById('btnVoltar').onclick=()=>{trocarAba(2); document.getElementById('btnProx').style.display='block'; setTimeout(()=>document.getElementById('endereco').focus(),150)}; setTimeout(()=>document.getElementById('obs').focus(),150)">💚 Visita</button>
+<button type="button" class="aba-btn" id="btnAba3" onclick="document.querySelectorAll('.step').forEach(s=>s.classList.remove('ativo'));document.getElementById('step3').classList.add('ativo');document.querySelectorAll('.aba-btn').forEach(b=>b.classList.remove('ativo'));document.getElementById('btnAba3').classList.add('ativo');document.getElementById('btnProx').style.display='none';document.getElementById('btnVoltar').style.display='block';document.getElementById('btnVoltar').onclick=()=>{trocarAba(1); document.getElementById('btnProx').style.display='block'; setTimeout(()=>document.getElementById('nome').focus(),150)}; setTimeout(()=>document.getElementById('obs').focus(),150)">💚 Visita</button>
 <button type="button" class="aba-btn" id="btnAba4" onclick="document.querySelectorAll('.step').forEach(s=>s.classList.remove('ativo'));document.getElementById('step4').classList.add('ativo');document.querySelectorAll('.aba-btn').forEach(b=>b.classList.remove('ativo'));document.getElementById('btnAba4').classList.add('ativo');document.getElementById('btnProx').style.display='block'">🔒 Pesquisa</button>
   </div>
 
@@ -113,23 +112,23 @@ if(!location.search.includes('v=')){
           </select>
         </div>
       </div>
-    </div>
 
-<div class="card step" id="step2">
-  <label>1 - Endereço<span>*</span></label>
+  <label>6 - Endereço<span>*</span></label>
   <input id="endereco" placeholder="Rua, número..." required>
 
   <div class="wrap-bairro">
-    <label>2 - Bairro</label>
+    <label>7 - Bairro</label>
     <input id="bairro" placeholder="Digite o bairro..." autocomplete="off" oninput="this.value=this.value.toUpperCase(); filtrarBairro(this.value)" style="text-transform:uppercase">
     <div id="sugestoesBairro"></div>
   </div>
 
   <div>
-    <label>3 - Complemento</label>
+    <label>8 - Complemento</label>
     <input id="complemento" placeholder="Ex: Casa azul, fundos, apto 201">
   </div>
-</div>
+    </div>
+
+<div class="card step" id="step2"></div>
 
 <div class="card step" id="step3">
 
@@ -172,7 +171,7 @@ if(!location.search.includes('v=')){
 <div class="pesquisa-linha">
 <div style="display:flex;gap:16px;margin:8px 0;font-weight:700;align-items:center">
   <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="chk-guia" id="chkDados" checked onchange="marcarGuia('Dados')"> Lançado</label>
-  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="chk-guia" id="chkVisita" onchange="marcarGuia('Visita')"> Visita</label>
+  <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="chk-guia" id="chkVisita" onchange="marcarGuia('Visita')"> Visita Realizada</label>
   <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="chk-guia" id="chkExcluido" onchange="marcarGuia('Excluido')"> Excluido</label>
 </div>
   <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:8px">
@@ -181,7 +180,7 @@ if(!location.search.includes('v=')){
     <button type="button" class="btn-atualizar" style="font-size:10px;padding:9px 2px;white-space:nowrap;background:#1E1B4B" onclick="gerarRelatorio()">🖨️ Relatório</button>
     <button type="button" class="btn-atualizar" id="btnExcluir" style="font-size:10px;padding:9px 2px;white-space:nowrap;background:#DC2626;display:none" onclick="excluirSelecionados()">🗑️ Excluir</button>
     <button type="button" class="btn-atualizar" style="font-size:10px;padding:9px 2px;white-space:nowrap;background:#6B7280" onclick="limparPesquisa()">🧹 Limpar</button>
-    <button type="button" onclick="enviarZap()" style="border:none;background:#25D366;color:#fff;border-radius:8px;padding:9px 2px;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap">📲 Enviar Zap</button>
+    <button type="button" onclick="enviarZap()" style="border:none;background:#25D366;color:#fff;border-radius:8px;padding:9px 2px;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap">📲 Enviar</button>
   </div>
 </div>
 
@@ -214,19 +213,20 @@ if(!location.search.includes('v=')){
   <p class="hint">👈 Arrasta a tabela pro lado pra ver todas as colunas. Nome trava na esquerda, Visita trava na direita.</p>
 </div>
 
-    <div class="nav-abas">
-      <button type="button" class="btn-voltar" id="btnVoltar" onclick="trocarAba(1)" style="display:none">← Voltar</button>
-      <button type="button" class="btn-prox" id="btnProx" onclick="if(document.getElementById('step1').classList.contains('ativo')){trocarAba(2); setTimeout(()=>document.getElementById('endereco').focus(),150)}else if(document.getElementById('step2').classList.contains('ativo')){document.querySelectorAll('.step').forEach(s=>s.classList.remove('ativo'));document.getElementById('step3').classList.add('ativo');document.querySelectorAll('.aba-btn').forEach(b=>b.classList.remove('ativo'));document.getElementById('btnAba3').classList.add('ativo');document.getElementById('btnProx').style.display='none';document.getElementById('btnVoltar').style.display='block';document.getElementById('btnVoltar').onclick=()=>{trocarAba(2); document.getElementById('btnProx').style.display='block'; setTimeout(()=>document.getElementById('endereco').focus(),150)}; setTimeout(()=>document.getElementById('obs').focus(),150)}else{trocarAba(1); document.getElementById('btnProx').style.display='block'; setTimeout(()=>document.getElementById('nome').focus(),150)}">Continuar →</button>
-    </div>
-    <div id="ok" class="ok">🙏 Cadastro salvo com sucesso</div>
-    <p style="text-align:center;font-size:11.5px;color:#8AA39D;margin-top:12px">Dados salvos na base de Evangelismo. Procure o Administrador 💚</p>
 </form>
   <div class="barra-fixa">
+    <div class="nav-abas">
+      <button type="button" class="btn-voltar" id="btnVoltar" onclick="trocarAba(1)" style="display:none">← Voltar</button>
+      <button type="button" class="btn-prox" id="btnProx" onclick="if(document.getElementById('step1').classList.contains('ativo')){document.querySelectorAll('.step').forEach(s=>s.classList.remove('ativo'));document.getElementById('step3').classList.add('ativo');document.querySelectorAll('.aba-btn').forEach(b=>b.classList.remove('ativo'));document.getElementById('btnAba3').classList.add('ativo');document.getElementById('btnProx').style.display='none';document.getElementById('btnVoltar').style.display='block';document.getElementById('btnVoltar').onclick=()=>{trocarAba(1); document.getElementById('btnProx').style.display='block'; setTimeout(()=>document.getElementById('nome').focus(),150)}; setTimeout(()=>document.getElementById('obs').focus(),150)}else{trocarAba(1); document.getElementById('btnProx').style.display='block'; setTimeout(()=>document.getElementById('nome').focus(),150)}">Continuar →</button>
+    </div>
+    <div id="ok" class="ok">🙏 Cadastro salvo com sucesso</div>
+    <p style="text-align:center;font-size:11.5px;color:#8AA39D;margin:8px 0">Dados salvos na base de Evangelismo. Procure o Administrador 💚</p>
+    <div class="linha-botoes">
         <button type="submit" form="form" class="btn" style="margin:0;flex:1">✅ SALVAR</button>
         <button type="button" class="btn-limpar" style="flex:1;margin:0" onclick="limparFormulario()">🧹 LIMPAR</button>
+    </div>
   </div>
 </div>
-
 
 <div id="popupMsg" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:20px">
   <div style="background:#fff;border-radius:12px;padding:24px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.30)">
@@ -268,6 +268,6 @@ if(!location.search.includes('v=')){
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script  src="script.js?v=13"></script>
+<script  src="script.js?v=14"></script>
 </body>
 </html>
